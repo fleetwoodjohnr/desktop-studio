@@ -3,7 +3,6 @@ Description=Desktop Studio widget data service
 Documentation=https://github.com/fleetwoodjohnr
 # Widgets and notifications only mean anything inside a graphical session, so
 # the service follows it: started when the session starts, stopped with it.
-After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
@@ -15,6 +14,7 @@ RestartSec=10
 # outside the user's own config and state directories.
 ProtectSystem=strict
 ProtectHome=read-only
+ConfigurationDirectory=desktop-studio
 # The '-' prefix makes these tolerated-if-absent; without it a missing
 # directory fails namespace setup and the service never starts.
 ReadWritePaths=-%h/.config/desktop-studio -%h/.local/share/desktop-studio

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.jrf.DesktopStudio</id>
+  <name>Desktop Studio</name>
+  <summary>Arrange GNOME widgets and create desktop launchers</summary>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.fleetwoodjohnr"><name>jrf</name></developer>
+  <description><p>Create shortcuts for installed applications, place interactive widgets on your monitors, and customize window layouts, the panel, and the dock. Save profiles or start with a built-in desktop style.</p></description>
+  <launchable type="desktop-id">org.jrf.DesktopStudio.desktop</launchable>
+  <url type="homepage">https://github.com/fleetwoodjohnr/desktop-studio</url>
+  <url type="bugtracker">https://github.com/fleetwoodjohnr/desktop-studio/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.1.0" date="2026-12-01"/></releases>
+</component>
