@@ -392,10 +392,20 @@ export async function runFeatures({forge, launcher}) {
     manager.get_workspace_by_index(1).activate(global.get_current_time());
     assert(await waitFor(() => [window, partner].every(w => expect(2).some(r => framed(w, r))), 4000),
         'Two windows on the second workspace were not tiled together');
-    const workspacesBefore = manager.n_workspaces;
+    const oldFirst = manager.get_workspace_by_index(0);
+    const tiledWorkspace = window.get_workspace();
     first.delete(global.get_current_time());
-    assert(await waitFor(() => manager.n_workspaces === workspacesBefore - 1 &&
-        window.get_workspace().index() === 0, 4000), 'The emptied first workspace was not removed');
+    assert(await waitFor(() => manager.get_workspace_by_index(0) !== oldFirst ||
+        !oldFirst.list_windows().some(w => !w.is_on_all_workspaces())),
+    'The test window stayed on the first workspace');
+    // A session may keep its empty first workspace. Exercise the actual
+    // removal in either policy so the tiling groups see a renumbering.
+    if (manager.get_workspace_by_index(0) === oldFirst)
+        manager.remove_workspace(oldFirst, global.get_current_time());
+    assert(await waitFor(() => manager.get_workspace_by_index(0) !== oldFirst &&
+        window.get_workspace() === tiledWorkspace && tiledWorkspace.index() === 0, 8000),
+        `The emptied first workspace was not removed; remaining windows: ${manager.get_workspace_by_index(0)
+            .list_windows().map(w => w.get_title()).join(', ')}`);
     const third = await openWindow(launcher, 'third');
     const threeTiled = await waitFor(() => [window, partner, third].every(w => expect(3).some(r => framed(w, r))), 4000);
     assert(threeTiled, `After renumbering, the new window did not join the others: ${

@@ -33,6 +33,10 @@ mkdir -p "$XDG_CONFIG_HOME/desktop-studio" "$XDG_DATA_HOME/gnome-shell/extension
 chmod 700 "$XDG_RUNTIME_DIR"
 cp "$test_root/tests/shell-smoke/config.json" "$XDG_CONFIG_HOME/desktop-studio/config.json"
 if [ "$DF_TEST_MODE" = terminal ]; then
+    # The crash-recovery test intentionally kills a GTK client. Use GTK's
+    # simple IM context here: Mutter 51.1 otherwise emits a native critical
+    # in text_input_destructor while destroying the dead Wayland client.
+    export GTK_IM_MODULE=gtk-im-context-simple
     # Exercise the checkout, not the app installed ahead of it by bin/desktop-studio.
     mkdir -p "$test_dir/bin"
     cat > "$test_dir/bin/desktop-studio" <<'EOF'
