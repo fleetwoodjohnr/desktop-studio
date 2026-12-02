@@ -3,7 +3,7 @@ import GLib from 'gi://GLib';
 import {readJson, watchJson} from './store.js';
 
 export const DESKTOP_PATH = GLib.build_filenamev(
-    [GLib.get_user_config_dir(), 'desktop-forge', 'desktop.json']);
+    [GLib.get_user_config_dir(), 'desktop-studio', 'desktop.json']);
 
 const RELOAD_DELAY_MS = 80;
 
@@ -84,7 +84,7 @@ export class DesktopSettings {
                     module.update(values);
                 }
             } catch (error) {
-                logError(error, `desktop-forge: ${spec.name} failed and is switched off until next login`);
+                logError(error, `desktop-studio: ${spec.name} failed and is switched off until next login`);
                 this._stop(spec.name);
                 this._failed.add(spec.name);
             }
@@ -97,7 +97,7 @@ export class DesktopSettings {
         try {
             entry?.module.destroy();
         } catch (error) {
-            logError(error, `desktop-forge: could not stop ${name}`);
+            logError(error, `desktop-studio: could not stop ${name}`);
         }
     }
 

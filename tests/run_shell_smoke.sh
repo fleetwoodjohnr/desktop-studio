@@ -18,29 +18,29 @@ case "${1:-}" in
     *) echo 'Usage: tests/run_shell_smoke.sh [--news|--top-bar|--features|--terminal]' >&2; exit 2 ;;
 esac
 test_root="$(cd "$(dirname "$0")/.." && pwd)"
-test_dir="$(mktemp -d /tmp/desktop-forge-shell-test-XXXXXX)"
+test_dir="$(mktemp -d /tmp/desktop-studio-shell-test-XXXXXX)"
 export DF_TEST_ROOT="$test_root" DF_TEST_DIR="$test_dir"
 export XDG_CONFIG_HOME="$test_dir/config" XDG_DATA_HOME="$test_dir/data"
 export XDG_CACHE_HOME="$test_dir/cache" XDG_RUNTIME_DIR="$test_dir/runtime"
 export GSETTINGS_BACKEND=keyfile LIBGL_ALWAYS_SOFTWARE=1
 export XDG_SESSION_TYPE=wayland
 unset DISPLAY WAYLAND_DISPLAY
-mkdir -p "$XDG_CONFIG_HOME/desktop-forge" "$XDG_DATA_HOME/gnome-shell/extensions" \
+mkdir -p "$XDG_CONFIG_HOME/desktop-studio" "$XDG_DATA_HOME/gnome-shell/extensions" \
     "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
-cp "$test_root/tests/shell-smoke/config.json" "$XDG_CONFIG_HOME/desktop-forge/config.json"
+cp "$test_root/tests/shell-smoke/config.json" "$XDG_CONFIG_HOME/desktop-studio/config.json"
 if [ "$DF_TEST_MODE" = terminal ]; then
-    # Exercise the checkout, not the app installed ahead of it by bin/desktop-forge.
+    # Exercise the checkout, not the app installed ahead of it by bin/desktop-studio.
     mkdir -p "$test_dir/bin"
-    cat > "$test_dir/bin/desktop-forge" <<'EOF'
+    cat > "$test_dir/bin/desktop-studio" <<'EOF'
 #!/bin/sh
 exec python3 "$DF_TEST_ROOT/tests/shell-smoke/terminal-client.py" "$@"
 EOF
-    chmod +x "$test_dir/bin/desktop-forge"
+    chmod +x "$test_dir/bin/desktop-studio"
     export PATH="$test_dir/bin:$PATH" GDK_BACKEND=wayland PYTHONDONTWRITEBYTECODE=1 SHELL=/bin/sh
     python3 - <<'PY'
 import json, os
-path = os.path.join(os.environ["XDG_CONFIG_HOME"], "desktop-forge", "config.json")
+path = os.path.join(os.environ["XDG_CONFIG_HOME"], "desktop-studio", "config.json")
 with open(path) as f:
     config = json.load(f)
 config["widgets"] = [
@@ -57,9 +57,9 @@ with open(path, "w") as f:
 PY
 fi
 glib-compile-schemas "$test_root/extension/schemas"
-ln -s "$test_root/extension" "$XDG_DATA_HOME/gnome-shell/extensions/desktop-forge@jrf.local"
-ln -s "$test_root/tests/shell-smoke" "$XDG_DATA_HOME/gnome-shell/extensions/desktop-forge-smoke@jrf.local"
-gsettings set org.gnome.shell enabled-extensions "['desktop-forge@jrf.local', 'desktop-forge-smoke@jrf.local']"
+ln -s "$test_root/extension" "$XDG_DATA_HOME/gnome-shell/extensions/desktop-studio@jrf.local"
+ln -s "$test_root/tests/shell-smoke" "$XDG_DATA_HOME/gnome-shell/extensions/desktop-studio-smoke@jrf.local"
+gsettings set org.gnome.shell enabled-extensions "['desktop-studio@jrf.local', 'desktop-studio-smoke@jrf.local']"
 gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'LEFT'
 gsettings set org.gnome.shell.extensions.dash-to-dock animation-time 0.2
 gsettings set org.gnome.shell.extensions.dash-to-dock show-delay 0.1

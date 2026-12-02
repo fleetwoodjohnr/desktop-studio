@@ -8,7 +8,7 @@ import Shell from 'gi://Shell';
 import {actionsFor} from '../rulesLogic.js';
 import {describeWindow, isAppWindow, maximizeFlags} from '../windowInfo.js';
 
-const EFFECT = 'desktop-forge-window-style';
+const EFFECT = 'desktop-studio-window-style';
 const ACCENTS = {
     blue: '#3584e4', teal: '#2190a4', green: '#3a944a', yellow: '#c88800', orange: '#ed5b00',
     red: '#e62d42', pink: '#d56199', purple: '#9141ac', slate: '#6f8396',
@@ -289,7 +289,7 @@ export class WindowEffects {
         try {
             style = this._style(window, tracked.actor);
         } catch (error) {
-            logError(error, 'desktop-forge: could not style a window');
+            logError(error, 'desktop-studio: could not style a window');
         }
         if (!style) {
             this._detach(tracked);

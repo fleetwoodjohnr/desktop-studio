@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from desktop_forge.providers import todos
+from desktop_studio.providers import todos
 
 
 class TodoStoreTests(unittest.TestCase):

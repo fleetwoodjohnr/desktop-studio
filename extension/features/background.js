@@ -4,8 +4,8 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const BLUR = 'desktop-forge-wallpaper-blur';
-const DIM = 'desktop-forge-wallpaper-dim';
+const BLUR = 'desktop-studio-wallpaper-blur';
+const DIM = 'desktop-studio-wallpaper-dim';
 
 /**
  * Blur and dim the desktop wallpaper.

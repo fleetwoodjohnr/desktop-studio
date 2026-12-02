@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 from gi.repository import GLib
 
-from desktop_forge.clive.shell import ShellBridge
+from desktop_studio.clive.shell import ShellBridge
 
 
 class ShellBridgeTests(unittest.TestCase):

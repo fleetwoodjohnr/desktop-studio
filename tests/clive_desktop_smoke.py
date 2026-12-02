@@ -11,10 +11,10 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from desktop_forge.clive.desktop import Desktop
+from desktop_studio.clive.desktop import Desktop
 
 GLib.set_prgname("clive-desktop-test")
-app = Adw.Application(application_id="org.jrf.DesktopForge.CliveDesktopTest")
+app = Adw.Application(application_id="org.jrf.DesktopStudio.CliveDesktopTest")
 result = {"ok": False}
 
 

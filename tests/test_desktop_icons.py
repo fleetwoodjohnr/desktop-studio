@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from desktop_forge import config
-from desktop_forge.backend import desktop_icons
+from desktop_studio import config
+from desktop_studio.backend import desktop_icons
 
 
 class FakeSettings:
@@ -69,7 +69,7 @@ class DesktopIconTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             gtk_css = root / "gtk-4.0" / "gtk.css"
-            generated = root / "desktop-forge" / "desktop-icons.css"
+            generated = root / "desktop-studio" / "desktop-icons.css"
             gtk_css.parent.mkdir(parents=True)
             original = "button { color: rebeccapurple; }\n"
             gtk_css.write_text(original, encoding="utf-8")

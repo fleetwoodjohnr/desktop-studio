@@ -24,7 +24,7 @@ const HIDDEN = 0;
 const SHOWN = 2;
 
 function configPath() {
-    return `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-forge/config.json`;
+    return `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-studio/config.json`;
 }
 
 export function readConfig() {
@@ -337,7 +337,7 @@ export async function runMultiMonitor(ctx) {
     const mutter = new Gio.Settings({schema_id: 'org.gnome.mutter'});
     const onlyPrimary = mutter.get_boolean('workspaces-only-on-primary');
     mutter.set_boolean('workspaces-only-on-primary', true);
-    const desktopJson = `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-forge/desktop.json`;
+    const desktopJson = `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-studio/desktop.json`;
     GLib.file_set_contents(desktopJson, JSON.stringify({version: 1, tiling: {enabled: true}}));
     const tiling = () => forge._desktopSettings?.module('tiling');
     const key = `all:${other.index}`;

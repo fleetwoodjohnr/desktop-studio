@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 from gi.repository import Gio
 
-from desktop_forge.backend.folder_colors import FolderColors, normalize_color, render_icon
+from desktop_studio.backend.folder_colors import FolderColors, normalize_color, render_icon
 
 
 class FolderColorTests(unittest.TestCase):

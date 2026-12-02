@@ -117,7 +117,7 @@ export class EditMode {
             try {
                 Main.popModal(this._grab);
             } catch (error) {
-                logError(error, 'desktop-forge: could not release the edit grab');
+                logError(error, 'desktop-studio: could not release the edit grab');
             }
             this._grab = null;
         }

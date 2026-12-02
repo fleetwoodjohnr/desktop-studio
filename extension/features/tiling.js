@@ -187,7 +187,7 @@ export class Tiling {
         const wanted = this._on && this._values.indicator !== false;
         if (wanted && !this._indicator) {
             this._indicator = new LayoutIndicator(this);
-            Main.panel.addToStatusArea('desktop-forge-layout', this._indicator, 1, 'left');
+            Main.panel.addToStatusArea('desktop-studio-layout', this._indicator, 1, 'left');
         } else if (!wanted && this._indicator) {
             this._indicator.destroy();
             this._indicator = null;
@@ -540,7 +540,7 @@ export class Tiling {
                 try {
                     this._arrange(key);
                 } catch (error) {
-                    logError(error, 'desktop-forge: could not tile a workspace');
+                    logError(error, 'desktop-studio: could not tile a workspace');
                 }
             }
             return GLib.SOURCE_REMOVE;

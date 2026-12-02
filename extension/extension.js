@@ -119,7 +119,7 @@ const WIDGET_ACCENTS = {
 const REBUILD_DELAY_MS = 400;
 const SAVE_DELAY_MS = 300;
 
-export default class DesktopForgeExtension extends Extension {
+export default class DesktopStudioExtension extends Extension {
     enable() {
         this._sessionActive = false;
         this._sessionStartId = 0;
@@ -479,7 +479,7 @@ export default class DesktopForgeExtension extends Extension {
             const endpoint = this._clive.state?.selection?.endpoint === 'cloud' ? 'local' : 'cloud';
             this._clive.call('model_select', {endpoint});
         });
-        Main.panel.addToStatusArea('desktop-forge-clive', this._clivePanel);
+        Main.panel.addToStatusArea('desktop-studio-clive', this._clivePanel);
         this._cliveUnsubscribe = this._clive.subscribe(state => {
             const waiting = state.status === 'awaiting_approval';
             const confirming = state.status === 'awaiting_confirmation';
@@ -571,7 +571,7 @@ export default class DesktopForgeExtension extends Extension {
             notification.connect('activated', () => this._clive?.open());
             this._cliveSource.addNotification(notification);
         } catch (error) {
-            console.warn(`desktop-forge: could not notify: ${error}`);
+            console.warn(`desktop-studio: could not notify: ${error}`);
         }
     }
 

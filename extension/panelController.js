@@ -105,7 +105,7 @@ export class PanelController {
         this.transitions = 0;
         this._originalTrackHover = this._panelBox.track_hover;
 
-        const cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'desktop-forge']);
+        const cacheDir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'desktop-studio']);
         GLib.mkdir_with_parents(cacheDir, 0o700);
         this._stylesheetFile = Gio.File.new_for_path(
             GLib.build_filenamev([cacheDir, 'shell-chrome.css']));
@@ -260,7 +260,7 @@ export class PanelController {
             this._theme.load_stylesheet(this._stylesheetFile);
             this._stylesheetLoaded = true;
         } catch (error) {
-            console.error(`desktop-forge: could not apply shell chrome style: ${error}`);
+            console.error(`desktop-studio: could not apply shell chrome style: ${error}`);
         }
     }
 
@@ -316,7 +316,7 @@ export class PanelController {
                 ? {affectsStruts: true, trackFullscreen: true}
                 : {affectsStruts: false, trackFullscreen: false});
         } catch (error) {
-            console.error(`desktop-forge: could not update top-bar work area: ${error}`);
+            console.error(`desktop-studio: could not update top-bar work area: ${error}`);
         }
         if (tracking === 'overlay')
             this._panelBox.visible = this._state !== PANEL_STATES.HIDDEN;
@@ -433,7 +433,7 @@ export class PanelController {
             else if (!layout._rightPanelBarrier)
                 layout._updatePanelBarrier?.();
         } catch (error) {
-            console.warn(`desktop-forge: could not update the panel barrier: ${error}`);
+            console.warn(`desktop-studio: could not update the panel barrier: ${error}`);
         }
     }
 
@@ -683,7 +683,7 @@ export class PanelController {
             this._pressure.addBarrier(this._pressureBarrier);
             this._pressureTriggerId = this._pressure.connect('trigger', () => this._reveal());
         } catch (error) {
-            console.warn(`desktop-forge: pressure reveal is unavailable: ${error}`);
+            console.warn(`desktop-studio: pressure reveal is unavailable: ${error}`);
             this._destroyPressureBarrier();
         }
     }
@@ -871,7 +871,7 @@ export class PanelController {
             Main.layoutManager.trackChrome(this._panelBox,
                 {affectsStruts: true, trackFullscreen: true});
         } catch (error) {
-            console.error(`desktop-forge: could not restore the top-bar work area: ${error}`);
+            console.error(`desktop-studio: could not restore the top-bar work area: ${error}`);
         }
         this._tracking = null;
         try {

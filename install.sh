@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="desktop-forge"
+APP_NAME="desktop-studio"
 SHARE_DIR="$HOME/.local/share/$APP_NAME"
 BIN_DIR="$HOME/.local/bin"
 APPS_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
 SYSTEMD_USER_DIR="$HOME/.config/systemd/user"
-EXTENSION_UUID="desktop-forge@jrf.local"
+EXTENSION_UUID="desktop-studio@jrf.local"
 EXTENSIONS_DIR="$HOME/.local/share/gnome-shell/extensions"
 
 usage() {
     cat <<'USAGE'
 Usage: ./install.sh [--clive]
 
-Install Desktop Forge, its data service, and the GNOME desktop widget extension.
+Install Desktop Studio, its data service, and the GNOME desktop widget extension.
 --clive also installs the AI service, Ollama, and its 3.4 GB local fallback model.
 USAGE
 }
@@ -72,26 +72,26 @@ resolve_src_dir() {
     if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
         local candidate
         candidate="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-        if [[ -d "$candidate/desktop_forge" && -f "$candidate/bin/desktop-forge" ]]; then
+        if [[ -d "$candidate/desktop_studio" && -f "$candidate/bin/desktop-studio" ]]; then
             echo "$candidate"
             return
         fi
     fi
-    echo "install.sh must be run from inside a Desktop Forge checkout" >&2
+    echo "install.sh must be run from inside a Desktop Studio checkout" >&2
     exit 1
 }
 
 copy_app_tree() {
     local src_dir="$1"
-    rm -rf "$SHARE_DIR/desktop_forge"
-    cp -a "$src_dir/desktop_forge" "$SHARE_DIR/desktop_forge"
+    rm -rf "$SHARE_DIR/desktop_studio"
+    cp -a "$src_dir/desktop_studio" "$SHARE_DIR/desktop_studio"
     # rsync excludes these, and a stale cache is never worth shipping.
-    find "$SHARE_DIR/desktop_forge" -name '__pycache__' -type d -prune -exec rm -rf {} +
+    find "$SHARE_DIR/desktop_studio" -name '__pycache__' -type d -prune -exec rm -rf {} +
 }
 
 app_tree_matches() {
     local src_dir="$1"
-    diff -rq --exclude='__pycache__' "$src_dir/desktop_forge" "$SHARE_DIR/desktop_forge" >/dev/null 2>&1
+    diff -rq --exclude='__pycache__' "$src_dir/desktop_studio" "$SHARE_DIR/desktop_studio" >/dev/null 2>&1
 }
 
 install_app() {
@@ -101,7 +101,7 @@ install_app() {
 
     if require_cmd rsync; then
         rsync -a --delete --delete-excluded --exclude '__pycache__' \
-            "$src_dir/desktop_forge/" "$SHARE_DIR/desktop_forge/"
+            "$src_dir/desktop_studio/" "$SHARE_DIR/desktop_studio/"
     else
         copy_app_tree "$src_dir"
     fi
@@ -111,31 +111,31 @@ install_app() {
     # and exited 0; the only symptom was tabs showing "unavailable". Check the
     # copy against the checkout, and redo it with plain cp if it does not match.
     if require_cmd diff && ! app_tree_matches "$src_dir"; then
-        echo "warning: the installed copy of desktop_forge does not match the checkout — copying it again" >&2
+        echo "warning: the installed copy of desktop_studio does not match the checkout — copying it again" >&2
         copy_app_tree "$src_dir"
         if ! app_tree_matches "$src_dir"; then
-            echo "error: $SHARE_DIR/desktop_forge still differs from $src_dir/desktop_forge:" >&2
-            diff -rq --exclude='__pycache__' "$src_dir/desktop_forge" "$SHARE_DIR/desktop_forge" >&2 || true
+            echo "error: $SHARE_DIR/desktop_studio still differs from $src_dir/desktop_studio:" >&2
+            diff -rq --exclude='__pycache__' "$src_dir/desktop_studio" "$SHARE_DIR/desktop_studio" >&2 || true
             exit 1
         fi
     fi
 
-    chmod +x "$src_dir/bin/desktop-forge" "$src_dir/bin/desktop-forged"
-    ln -sfn "$src_dir/bin/desktop-forge" "$BIN_DIR/desktop-forge"
-    ln -sfn "$src_dir/bin/desktop-forged" "$BIN_DIR/desktop-forged"
+    chmod +x "$src_dir/bin/desktop-studio" "$src_dir/bin/desktop-studiod"
+    ln -sfn "$src_dir/bin/desktop-studio" "$BIN_DIR/desktop-studio"
+    ln -sfn "$src_dir/bin/desktop-studiod" "$BIN_DIR/desktop-studiod"
     # Remove the launcher left by older releases that shipped a separate
     # widget renderer.
-    rm -f "$BIN_DIR/desktop-forge-widgets"
-    ln -sfn "$src_dir/packaging/org.jrf.DesktopForge.desktop" \
-        "$APPS_DIR/org.jrf.DesktopForge.desktop"
-    ln -sfn "$src_dir/packaging/icons/org.jrf.DesktopForge.svg" \
-        "$ICON_DIR/org.jrf.DesktopForge.svg"
+    rm -f "$BIN_DIR/desktop-studio-widgets"
+    ln -sfn "$src_dir/packaging/org.jrf.DesktopStudio.desktop" \
+        "$APPS_DIR/org.jrf.DesktopStudio.desktop"
+    ln -sfn "$src_dir/packaging/icons/org.jrf.DesktopStudio.svg" \
+        "$ICON_DIR/org.jrf.DesktopStudio.svg"
 
     require_cmd update-desktop-database && update-desktop-database "$APPS_DIR" || true
     require_cmd gtk-update-icon-cache &&
         gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
     require_cmd desktop-file-validate &&
-        desktop-file-validate "$APPS_DIR/org.jrf.DesktopForge.desktop" || true
+        desktop-file-validate "$APPS_DIR/org.jrf.DesktopStudio.desktop" || true
 }
 
 install_service() {
@@ -151,18 +151,18 @@ install_service() {
     # ReadWritePaths entry that does not exist yet makes that fail outright
     # (226/NAMESPACE). The daemon creates these itself at startup, but that is
     # far too late -- they have to exist before the unit is started.
-    mkdir -p "$HOME/.config/desktop-forge" "$HOME/.local/share/desktop-forge/state"
+    mkdir -p "$HOME/.config/desktop-studio" "$HOME/.local/share/desktop-studio/state"
 
     mkdir -p "$SYSTEMD_USER_DIR"
     sed "s#@SRC_DIR@#$src_dir#g" \
-        "$src_dir/packaging/systemd/desktop-forged.service.in" \
-        > "$SYSTEMD_USER_DIR/desktop-forged.service"
+        "$src_dir/packaging/systemd/desktop-studiod.service.in" \
+        > "$SYSTEMD_USER_DIR/desktop-studiod.service"
 
     if ! systemctl --user daemon-reload || \
-        ! systemctl --user enable desktop-forged.service || \
-        ! systemctl --user restart desktop-forged.service; then
+        ! systemctl --user enable desktop-studiod.service || \
+        ! systemctl --user restart desktop-studiod.service; then
         echo "warning: could not start the widget data service — retry with:" >&2
-        echo "  systemctl --user daemon-reload && systemctl --user enable --now desktop-forged.service" >&2
+        echo "  systemctl --user daemon-reload && systemctl --user enable --now desktop-studiod.service" >&2
     fi
 }
 
@@ -171,7 +171,7 @@ install_service() {
 install_extension() {
     local src_dir="$1"
 
-    if [[ -n "${DESKTOP_FORGE_NO_EXTENSION:-}" ]]; then
+    if [[ -n "${DESKTOP_STUDIO_NO_EXTENSION:-}" ]]; then
         return
     fi
 
@@ -187,7 +187,7 @@ install_extension() {
     # only its shortcuts are unavailable.
     if require_cmd glib-compile-schemas; then
         glib-compile-schemas "$EXTENSIONS_DIR/$EXTENSION_UUID/schemas" ||
-            echo "warning: could not compile the Desktop Forge shortcuts schema" >&2
+            echo "warning: could not compile the Desktop Studio shortcuts schema" >&2
     fi
 
     if require_cmd gnome-extensions; then
@@ -205,13 +205,13 @@ print_summary() {
     local src_dir="$1"
     echo
     echo "Installed:"
-    echo "  Launcher:      $BIN_DIR/desktop-forge"
-    echo "  Data service:  $BIN_DIR/desktop-forged"
-    echo "  Desktop entry: $APPS_DIR/org.jrf.DesktopForge.desktop"
+    echo "  Launcher:      $BIN_DIR/desktop-studio"
+    echo "  Data service:  $BIN_DIR/desktop-studiod"
+    echo "  Desktop entry: $APPS_DIR/org.jrf.DesktopStudio.desktop"
     echo "  Checkout:      $src_dir"
 
-    if require_cmd systemctl && systemctl --user is-active --quiet desktop-forged.service; then
-        echo "  Widget data:   running (systemctl --user status desktop-forged)"
+    if require_cmd systemctl && systemctl --user is-active --quiet desktop-studiod.service; then
+        echo "  Widget data:   running (systemctl --user status desktop-studiod)"
     else
         echo "  Widget data:   not running"
     fi
@@ -251,8 +251,8 @@ print_summary() {
     fi
 
     echo
-    echo "Run 'desktop-forge' (make sure ~/.local/bin is on your PATH),"
-    echo "or launch 'Desktop Forge' from the app grid."
+    echo "Run 'desktop-studio' (make sure ~/.local/bin is on your PATH),"
+    echo "or launch 'Desktop Studio' from the app grid."
 }
 
 main() {
@@ -270,7 +270,7 @@ main() {
     local src_dir
     src_dir="$(resolve_src_dir)"
     install_app "$src_dir"
-    python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from desktop_forge import config; config.migrate()' "$src_dir"
+    python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from desktop_studio import config; config.migrate()' "$src_dir"
     install_service "$src_dir"
     install_extension "$src_dir"
     if [[ "$with_clive" == true ]]; then

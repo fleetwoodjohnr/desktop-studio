@@ -10,8 +10,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from desktop_forge.terminal import CSS, Gdk, TerminalWindow
-from desktop_forge import config
+from desktop_studio.terminal import CSS, Gdk, TerminalWindow
+from desktop_studio import config
 
 
 def settle():

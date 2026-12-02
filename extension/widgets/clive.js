@@ -414,7 +414,7 @@ class CliveWidget extends DesktopWidget {
                 const data = bytes?.get_data?.();
                 if (!data?.length)
                     return;
-                const folder = GLib.build_filenamev([GLib.get_user_data_dir(), 'desktop-forge', 'clive', 'pasted']);
+                const folder = GLib.build_filenamev([GLib.get_user_data_dir(), 'desktop-studio', 'clive', 'pasted']);
                 GLib.mkdir_with_parents(folder, 0o700);
                 const stamp = GLib.DateTime.new_now_local().format('%Y-%m-%d %H.%M.%S');
                 const path = GLib.build_filenamev([folder, `Pasted image ${stamp}.png`]);
@@ -554,7 +554,7 @@ class CliveWidget extends DesktopWidget {
         try {
             this._grabHelper.ungrab({actor: this});
         } catch (error) {
-            logError(error, 'desktop-forge: could not release the CLIVE keyboard grab');
+            logError(error, 'desktop-studio: could not release the CLIVE keyboard grab');
         }
         this._released();
     }

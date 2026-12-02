@@ -4,8 +4,8 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from desktop_forge.clive.models import Cancelled, ModelOutputInvalid, Models, extract_json
-from desktop_forge.clive.settings import DEFAULTS
+from desktop_studio.clive.models import Cancelled, ModelOutputInvalid, Models, extract_json
+from desktop_studio.clive.settings import DEFAULTS
 
 try:
     import httpx
@@ -21,7 +21,7 @@ class TransportTests(unittest.TestCase):
         client = httpx.Client
         transport = httpx.MockTransport(handler)
         self.enterContext(patch("httpx.Client", side_effect=lambda **kw: client(transport=transport, **kw)))
-        self.enterContext(patch("desktop_forge.clive.models.get_key", return_value="test-secret"))
+        self.enterContext(patch("desktop_studio.clive.models.get_key", return_value="test-secret"))
         return model
 
     def test_partial_cloud_tool_call_is_discarded_before_local_retry(self):
@@ -72,7 +72,7 @@ class TransportTests(unittest.TestCase):
             return httpx.Response(200, text='{"message":{"content":"ready"},"done":true}')
         model = self.transport(handler)
         model.report = lambda **kw: reports.append(kw)
-        with patch("desktop_forge.clive.models.get_key", side_effect=RuntimeError("secret-detail")):
+        with patch("desktop_studio.clive.models.get_key", side_effect=RuntimeError("secret-detail")):
             self.assertEqual(model.chat([])["content"], "ready")
         self.assertNotIn("secret-detail", json.dumps(reports))
 
@@ -126,7 +126,7 @@ class ModelTestTests(unittest.TestCase):
     """The setup probe must not refuse a cloud model over an unanswerable /api/show."""
 
     def validate(self, show):
-        from desktop_forge.clive import service
+        from desktop_studio.clive import service
         probes = []
         client = httpx.Client
         transport = httpx.MockTransport(show)
@@ -172,7 +172,7 @@ class AvailableModelsTests(unittest.TestCase):
     def setUp(self):
         import os
         import tempfile
-        from desktop_forge.clive import service
+        from desktop_studio.clive import service
         self.service = service
         self.requests = []
         self.store = self.enterContext(tempfile.TemporaryDirectory())

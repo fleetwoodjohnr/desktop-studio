@@ -1,1 +1,1 @@
-"""Desktop Forge tests."""
+"""Desktop Studio tests."""

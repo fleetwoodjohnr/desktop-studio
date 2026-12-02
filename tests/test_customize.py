@@ -14,12 +14,12 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio
 
-from desktop_forge import config
-from desktop_forge.customize import backends, presets, profiles, registry, rules
-from desktop_forge.customize.backends import (ChromeBackend, DesktopStore, DockBackend, GSettingsBackend,
+from desktop_studio import config
+from desktop_studio.customize import backends, presets, profiles, registry, rules
+from desktop_studio.customize.backends import (ChromeBackend, DesktopStore, DockBackend, GSettingsBackend,
                                               Unavailable, render_window_css, sync_window_css)
-from desktop_forge.backend.shell_chrome import DashToDock
-from desktop_forge.customize.customizer import Customizer, PreviewSession
+from desktop_studio.backend.shell_chrome import DashToDock
+from desktop_studio.customize.customizer import Customizer, PreviewSession
 
 SCHEMA_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
@@ -183,7 +183,7 @@ class GSettingsBackendTests(TemporaryDirectoryTest):
         customizer = Customizer(desktop=DesktopStore(str(self.tmp / "d.json")), gsettings=self.backend,
                                 dock=DockBackend(find=lambda: None))
         with mock.patch.dict(registry.BY_ID, {"t.flag": present, "t.absent": absent}), \
-                mock.patch("desktop_forge.customize.customizer.BY_ID", registry.BY_ID):
+                mock.patch("desktop_studio.customize.customizer.BY_ID", registry.BY_ID):
             self.assertEqual(customizer.problem(absent), "org.df.absent is not installed")
             self.assertEqual(customizer.problem(present), "")
             self.assertEqual(customizer.values(["t.flag", "t.absent"]), {"t.flag": True})
@@ -218,8 +218,8 @@ class WindowCssTests(TemporaryDirectoryTest):
     def test_block_keeps_user_css_and_the_desktop_icon_block(self):
         gtk3, gtk4 = self.paths()
         gtk4.parent.mkdir()
-        user = ("/* Desktop Forge desktop-icon styles: begin */\n@import url(\"x\");\n"
-                "/* Desktop Forge desktop-icon styles: end */\n.mine { color: red; }\n")
+        user = ("/* Desktop Studio desktop-icon styles: begin */\n@import url(\"x\");\n"
+                "/* Desktop Studio desktop-icon styles: end */\n.mine { color: red; }\n")
         gtk4.write_text(user)
         self.assertTrue(sync_window_css({"windows.shadow": "strong"}, self.paths()))
         text = gtk4.read_text()
@@ -438,7 +438,7 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(js, [value for value, _label in registry.BY_ID["tiling.layout"].choices])
 
     def test_every_layout_has_its_own_preview(self):
-        from desktop_forge.pages.customize import preview
+        from desktop_studio.pages.customize import preview
         master = preview.tile("master", 0, 0, 400, 300, 8, 0.55)
         for value, _label in registry.BY_ID["tiling.layout"].choices:
             if value != "master":
@@ -506,7 +506,7 @@ if __name__ == "__main__":
 class ShortcutTests(TemporaryDirectoryTest):
     def setUp(self):
         super().setUp()
-        from desktop_forge.customize import shortcuts
+        from desktop_studio.customize import shortcuts
         self.shortcuts = shortcuts
         source = Path(__file__).resolve().parents[1] / "extension" / "schemas"
         target = self.tmp / "schemas"
@@ -570,7 +570,7 @@ class ShortcutTests(TemporaryDirectoryTest):
 class SlideshowTests(TemporaryDirectoryTest):
     def setUp(self):
         super().setUp()
-        from desktop_forge.customize import slideshow
+        from desktop_studio.customize import slideshow
         self.slideshow = slideshow
         self.folder = self.tmp / "Pictures"
         self.folder.mkdir()

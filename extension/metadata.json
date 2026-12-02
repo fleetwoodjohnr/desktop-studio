@@ -1,7 +1,7 @@
 {
-  "uuid": "desktop-forge@jrf.local",
-  "name": "Desktop Forge Widgets",
-  "description": "Renders the widgets configured in Desktop Forge onto the GNOME desktop. Data is supplied by the desktop-forged daemon.",
+  "uuid": "desktop-studio@jrf.local",
+  "name": "Desktop Studio Widgets",
+  "description": "Renders the widgets configured in Desktop Studio onto the GNOME desktop. Data is supplied by the desktop-studiod daemon.",
   "shell-version": [
     "45",
     "46",
@@ -16,5 +16,5 @@
     "user",
     "unlock-dialog"
   ],
-  "settings-schema": "org.gnome.shell.extensions.desktop-forge"
+  "settings-schema": "org.gnome.shell.extensions.desktop-studio"
 }

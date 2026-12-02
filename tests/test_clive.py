@@ -9,18 +9,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from desktop_forge.clive import agent as agent_module
-from desktop_forge.clive.agent import (APP_AUTOMATION_TOOLS, Agent,
+from desktop_studio.clive import agent as agent_module
+from desktop_studio.clive.agent import (APP_AUTOMATION_TOOLS, Agent,
                                        complete_app_permissions)
-from desktop_forge.clive.models import (ModelUnavailable, Models, generation_schema,
+from desktop_studio.clive.models import (ModelUnavailable, Models, generation_schema,
                                         safe_message)
-from desktop_forge.clive.policy import (ScopeChanged, auto_approved, check_scope,
+from desktop_studio.clive.policy import (ScopeChanged, auto_approved, check_scope,
                                         local_path, public_url)
-from desktop_forge.clive.settings import DEFAULTS
-from desktop_forge.clive.storage import History
-from desktop_forge.clive.integrations import AccessStore, build_registry
-from desktop_forge.clive.integrations import mail as mail_integration
-from desktop_forge.clive.tools import BY_NAME, READ_ONLY, Tools, blocked_surface
+from desktop_studio.clive.settings import DEFAULTS
+from desktop_studio.clive.storage import History
+from desktop_studio.clive.integrations import AccessStore, build_registry
+from desktop_studio.clive.integrations import mail as mail_integration
+from desktop_studio.clive.tools import BY_NAME, READ_ONLY, Tools, blocked_surface
 
 try:
     import langgraph.graph
@@ -285,7 +285,7 @@ class AgentTests(unittest.TestCase):
         registry = build_registry(AccessStore(self.root / "access.json",
                                               known_apps=lambda: ["libreoffice-calc.desktop"]),
                                   lambda: calc)
-        with patch("desktop_forge.clive.tools.controllable_app", return_value=launcher):
+        with patch("desktop_studio.clive.tools.controllable_app", return_value=launcher):
             result = Tools(None, desktop, threading.Event(), registry).call(
                 "app_launch", {"desktop_id": "libreoffice-calc.desktop"}, approved)
         self.assertEqual(result, {"launched": "libreoffice-calc.desktop", "ready": True})
@@ -461,7 +461,7 @@ class PolicyAndStorageTests(unittest.TestCase):
                          "Cloud usage limit reached")
 
     def test_missing_permissions_normalize_to_the_narrowest_plan(self):
-        from desktop_forge.clive.policy import normalize_plan, validate_plan
+        from desktop_studio.clive.policy import normalize_plan, validate_plan
         filled = validate_plan({"answer": "hi", "unknown": "dropped"}, ["file_read"])
         self.assertEqual(filled, {"answer": "hi", "summary": "", "steps": [],
                                   "permissions": {"tools": [], "folders": [], "apps": [], "web": False}})
@@ -472,7 +472,7 @@ class PolicyAndStorageTests(unittest.TestCase):
                 validate_plan(broken, ["file_read"])
 
     def test_no_shell_tool(self):
-        from desktop_forge.clive.tools import BY_NAME
+        from desktop_studio.clive.tools import BY_NAME
         self.assertNotIn("shell", BY_NAME)
         self.assertNotIn("exec", BY_NAME)
 
@@ -484,7 +484,7 @@ class PolicyAndStorageTests(unittest.TestCase):
             check_scope("app_focus", {"desktop_id": "libreoffice-writer.desktop"}, approved)
 
     def test_authentication_surfaces_are_not_controllable_apps(self):
-        from desktop_forge.clive.tools import controllable_app
+        from desktop_studio.clive.tools import controllable_app
         with self.assertRaisesRegex(ValueError, "Authentication"):
             controllable_app("org.gnome.Shell.desktop")
 

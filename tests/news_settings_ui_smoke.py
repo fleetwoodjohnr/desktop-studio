@@ -6,8 +6,8 @@ from types import MethodType, SimpleNamespace
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from desktop_forge import config
-from desktop_forge.pages.widgets import Adw, GLib, Gtk, WidgetsPage, _NewsFeedsDialog, _NewsTopicsDialog
+from desktop_studio import config
+from desktop_studio.pages.widgets import Adw, GLib, Gtk, WidgetsPage, _NewsFeedsDialog, _NewsTopicsDialog
 
 Gtk.init()
 Adw.init()

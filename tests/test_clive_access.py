@@ -8,17 +8,17 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from desktop_forge.clive.integrations import (AccessDisabled, AccessStore, Guards, Integration,
+from desktop_studio.clive.integrations import (AccessDisabled, AccessStore, Guards, Integration,
                                               build_registry)
-from desktop_forge.clive.integrations import mail as mail_integration
-from desktop_forge.clive.integrations.base import Capability
-from desktop_forge.clive.policy import plan_schema
-from desktop_forge.clive.settings import DEFAULTS
+from desktop_studio.clive.integrations import mail as mail_integration
+from desktop_studio.clive.integrations.base import Capability
+from desktop_studio.clive.policy import plan_schema
+from desktop_studio.clive.settings import DEFAULTS
 
 try:
     import langgraph.graph  # noqa: F401
-    from desktop_forge.clive import agent as agent_module
-    from desktop_forge.clive.agent import REDACTED, Agent
+    from desktop_studio.clive import agent as agent_module
+    from desktop_studio.clive.agent import REDACTED, Agent
     HAS_AGENT = True
 except ImportError:
     HAS_AGENT = False
@@ -342,7 +342,7 @@ class AgentAccessTests(unittest.TestCase):
             tool("file_trash", path=str(note)),
             {"role": "assistant", "content": "Moved to Trash."},
         ])
-        with patch("desktop_forge.clive.integrations.files._gio") as gio:
+        with patch("desktop_studio.clive.integrations.files._gio") as gio:
             gio.return_value.File.new_for_path.return_value.trash.side_effect = \
                 lambda _c: note.unlink() or True
             agent.submit("Trash note.txt")
@@ -393,8 +393,8 @@ class AgentAccessTests(unittest.TestCase):
 
     def test_the_chat_page_counts_the_same_statuses_as_active(self):
         import ast
-        from desktop_forge.clive.agent import ACTIVE
-        source = Path(__file__).parents[1].joinpath("desktop_forge/pages/clive.py").read_text()
+        from desktop_studio.clive.agent import ACTIVE
+        source = Path(__file__).parents[1].joinpath("desktop_studio/pages/clive.py").read_text()
         page = next(ast.literal_eval(node.value) for node in ast.parse(source).body
                     if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "ACTIVE")
         self.assertEqual(page, ACTIVE)
@@ -422,7 +422,7 @@ if __name__ == "__main__":
 @unittest.skipUnless(HAS_AGENT, "Install optional CLIVE dependencies to run agent integration tests")
 class ServiceAccessTests(unittest.TestCase):
     def setUp(self):
-        from desktop_forge.clive import service
+        from desktop_studio.clive import service
         self.service_module = service
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -481,7 +481,7 @@ class ServiceAccessTests(unittest.TestCase):
 
 class PrivacyTests(unittest.TestCase):
     def outgoing(self, local, **settings):
-        from desktop_forge.clive.models import Models
+        from desktop_studio.clive.models import Models
         model = Models({**DEFAULTS, "cloud_enabled": not local, "free_account_confirmed": True,
                         **settings}, threading.Event())
         return model._outgoing([
@@ -498,7 +498,7 @@ class PrivacyTests(unittest.TestCase):
         self.assertNotIn("attachment", sent[0])
 
     def test_withheld_data_is_replaced_by_a_note_for_cloud_models_only(self):
-        from desktop_forge.clive.models import WITHHELD_FILES, WITHHELD_IMAGES
+        from desktop_studio.clive.models import WITHHELD_FILES, WITHHELD_IMAGES
         sent = self.outgoing(local=False, cloud_images=False, cloud_attachments=False)
         self.assertEqual(sent[0]["content"], WITHHELD_FILES)
         self.assertNotIn("images", sent[1])
@@ -528,8 +528,8 @@ class RetentionTests(unittest.TestCase):
 @unittest.skipUnless(HAS_AGENT, "Install optional CLIVE dependencies to run agent integration tests")
 class FollowupCheckTests(unittest.TestCase):
     def test_the_background_check_goes_through_app_access(self):
-        from desktop_forge.clive import service
-        from desktop_forge.clive.integrations import mail
+        from desktop_studio.clive import service
+        from desktop_studio.clive.integrations import mail
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.enterContext(patch("pathlib.Path.home", return_value=root))
@@ -553,7 +553,7 @@ class FollowupCheckTests(unittest.TestCase):
                 asked.append(arguments["account"])
                 return {"waiting_on_you": [{}, {}]}
             import dataclasses
-            from desktop_forge.clive.tools import TOOLS
+            from desktop_studio.clive.tools import TOOLS
             self.enterContext(patch.dict(TOOLS, {"mail_followups": dataclasses.replace(
                 TOOLS["mail_followups"], handler=followups)}))
             svc._check_followups(7)

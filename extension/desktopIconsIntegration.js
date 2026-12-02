@@ -48,7 +48,7 @@ export class DesktopIconsIntegration {
             try {
                 usableArea.setMarginsForExtension(this._extensionUuid, this._margins);
             } catch (error) {
-                console.warn(`desktop-forge: could not update desktop-icon margins: ${error}`);
+                console.warn(`desktop-studio: could not update desktop-icon margins: ${error}`);
             }
         }
     }

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from desktop_forge.providers import system
+from desktop_studio.providers import system
 
 
 def write(path: Path, text: str) -> None:

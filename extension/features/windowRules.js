@@ -58,7 +58,7 @@ export class WindowRules {
         try {
             actions = this.actionsFor(window);
         } catch (error) {
-            logError(error, 'desktop-forge: could not read window rules');
+            logError(error, 'desktop-studio: could not read window rules');
             return;
         }
         if (JSON.stringify(actions) === JSON.stringify(NEUTRAL_ACTIONS))

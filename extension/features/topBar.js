@@ -67,7 +67,7 @@ export class TopBarExtras {
             try {
                 this._blur = new PanelBlur(radius);
             } catch (error) {
-                logError(error, 'desktop-forge: top bar blur unavailable');
+                logError(error, 'desktop-studio: top bar blur unavailable');
             }
         }
     }

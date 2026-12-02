@@ -12,7 +12,7 @@ import {WindowMenu} from 'resource:///org/gnome/shell/ui/windowMenu.js';
 import {assert, openWindow, place, readConfig, sleep, waitFor, writeConfig} from './topBarChecks.js';
 
 function desktopPath() {
-    return `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-forge/desktop.json`;
+    return `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-studio/desktop.json`;
 }
 
 function writeDesktop(document) {
@@ -136,8 +136,8 @@ export async function runFeatures({forge, launcher}) {
     assert(Main.messageTray.bannerAlignment === Clutter.ActorAlign.END, 'Banners did not move right');
     assert(settings().module('notifications').timeout === 7000, 'The banner time was not applied');
     const background = Main.layoutManager._bgManagers[0].backgroundActor;
-    assert(background.get_effect('desktop-forge-wallpaper-blur') &&
-        background.get_effect('desktop-forge-wallpaper-dim'), 'The wallpaper was not blurred and dimmed');
+    assert(background.get_effect('desktop-studio-wallpaper-blur') &&
+        background.get_effect('desktop-studio-wallpaper-dim'), 'The wallpaper was not blurred and dimmed');
     assert(!Main.panel.statusArea.activities.container.visible, 'The workspace indicator is still shown');
     assert(Main.panel.statusArea.dateMenu.container.get_parent() === Main.panel._rightBox,
         'The clock did not move right');
@@ -369,7 +369,7 @@ export async function runFeatures({forge, launcher}) {
         assert(framed(tiled, expect(2)[0]) && framed(window, expect(2)[1]), 'wl-copy\'s window joined the layout');
     }
     // The layout switcher in the top bar.
-    const indicator = Main.panel.statusArea['desktop-forge-layout'];
+    const indicator = Main.panel.statusArea['desktop-studio-layout'];
     assert(indicator?.layout === 'columns', `The layout switcher is missing or wrong: ${indicator?.layout}`);
     indicator._items.get('centered').activate(null);
     const centred = layoutRects('centered', 2, workArea(), {inner: 10, outer: 10, smart: false, ratio: 0.55});
@@ -404,7 +404,7 @@ export async function runFeatures({forge, launcher}) {
     // edge, and focusing it scrolls it into view. Nothing leaves the display.
     third.activate(global.get_current_time());
     await sleep(200);
-    Main.panel.statusArea['desktop-forge-layout']._items.get('scrolling').activate(null);
+    Main.panel.statusArea['desktop-studio-layout']._items.get('scrolling').activate(null);
     const hiddenOnes = () => [window, partner, third].filter(w => w.get_compositor_private().opacity === 0);
     assert(await waitFor(() => hiddenOnes().length === 1 && third.get_compositor_private().opacity === 255, 3000),
         `Scrolling did not hide exactly one column: ${hiddenOnes().length}`);
@@ -414,7 +414,7 @@ export async function runFeatures({forge, launcher}) {
         'Focusing a hidden column did not scroll it into view');
     assert([window, partner, third].every(w => w.get_monitor() === monitor.index),
         'A scrolled window left its display');
-    Main.panel.statusArea['desktop-forge-layout']._items.get('columns').activate(null);
+    Main.panel.statusArea['desktop-studio-layout']._items.get('columns').activate(null);
     assert(await waitFor(() => hiddenOnes().length === 0 &&
         [window, partner, third].every(w => expect(3).some(r => framed(w, r))), 3000),
     'Leaving scrolling did not show every window again');
@@ -422,7 +422,7 @@ export async function runFeatures({forge, launcher}) {
     // window gives its room to its sibling and gets it back.
     partner.activate(global.get_current_time());
     await sleep(200);
-    Main.panel.statusArea['desktop-forge-layout']._items.get('dwindle').activate(null);
+    Main.panel.statusArea['desktop-studio-layout']._items.get('dwindle').activate(null);
     await sleep(800);
     const rectOf = w => {
         const r = w.get_frame_rect();
@@ -452,7 +452,7 @@ export async function runFeatures({forge, launcher}) {
     fourth.delete(global.get_current_time());
     await waitFor(() => global.get_window_actors().length === count4 - 1, 3000);
     assert(await waitFor(() => framed(partner, partnerTile), 3000), 'Closing a window did not give its room to its sibling');
-    Main.panel.statusArea['desktop-forge-layout']._items.get('columns').activate(null);
+    Main.panel.statusArea['desktop-studio-layout']._items.get('columns').activate(null);
     assert(await waitFor(() => [window, partner, third].every(w => expect(3).some(r => framed(w, r))), 3000),
         'Leaving dwindle did not re-tile in columns');
     for (const extra of [partner, third]) {
@@ -462,7 +462,7 @@ export async function runFeatures({forge, launcher}) {
     }
     writeDesktop({top_bar: {floating: true, margin: 8, radius: 12}, tiling: {...tilingValues, enabled: false}});
     await sleep(400);
-    assert(tilingModule._watched.size === 0 && !Main.panel.statusArea['desktop-forge-layout'],
+    assert(tilingModule._watched.size === 0 && !Main.panel.statusArea['desktop-studio-layout'],
         'Tiling kept watching windows or its top bar switcher while off');
     results.tiling = 'lone window, dragged lone window stays and snaps, focus view, two columns with gaps, ' +
         'swap with a glide, maximize, top bar layouts, ' +
@@ -590,7 +590,7 @@ export async function runFeatures({forge, launcher}) {
     writeDesktop({top_bar: {floating: false}, windows: {}, wallpaper: {}, notifications: {}});
     assert(await waitFor(() => box.height === 32, 2000), 'The bar did not return to its edge');
     const current = Main.layoutManager._bgManagers[0].backgroundActor;
-    assert(!current.get_effect('desktop-forge-wallpaper-blur'), 'The wallpaper blur was not removed');
+    assert(!current.get_effect('desktop-studio-wallpaper-blur'), 'The wallpaper blur was not removed');
     await place(window, monitor.x + 100, monitor.y + 100, 420, 360);
     // Close the typing window and let input methods settle before Shell
     // shuts down; IBus signals arriving mid-shutdown log criticals of its own.

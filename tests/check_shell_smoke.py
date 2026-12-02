@@ -31,7 +31,7 @@ identical("before-window", "wallpaper-only", (80, 100, 85, 105),
 
 log = (artifacts / "shell.log").read_text()
 for failure in ("Clutter-CRITICAL", "St-CRITICAL", "JS ERROR", "has been already disposed", "needs an allocation",
-                "desktop-forge: wallpaper glass unavailable", "desktop-forge: native glass blur unavailable",
+                "desktop-studio: wallpaper glass unavailable", "desktop-studio: native glass blur unavailable",
                 "cogl_texture_2d_new_with_size", "Failed to compile", "*** BUG ***"):
     assert failure not in log, f"Shell log contains {failure}"
 print("Pixel comparisons and Shell rendering/lifecycle checks passed.")

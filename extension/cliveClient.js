@@ -1,9 +1,9 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-const BUS = 'org.jrf.DesktopForge.Clive';
-const PATH = '/org/jrf/DesktopForge/Clive';
-const IFACE = 'org.jrf.DesktopForge.Clive1';
+const BUS = 'org.jrf.DesktopStudio.Clive';
+const PATH = '/org/jrf/DesktopStudio/Clive';
+const IFACE = 'org.jrf.DesktopStudio.Clive1';
 
 const PORTAL = 'org.freedesktop.portal.Desktop';
 const PORTAL_PATH = '/org/freedesktop/portal/desktop';
@@ -155,14 +155,14 @@ export class CliveClient {
     }
 
     open() {
-        const app = Gio.DesktopAppInfo.new('org.jrf.DesktopForge.desktop');
+        const app = Gio.DesktopAppInfo.new('org.jrf.DesktopStudio.desktop');
         if (app)
             app.launch_action('clive', null);
     }
 
     /** Open CLIVE settings in the app. The section names where to land. */
     openSettings(_section = 'models') {
-        const app = Gio.DesktopAppInfo.new('org.jrf.DesktopForge.desktop');
+        const app = Gio.DesktopAppInfo.new('org.jrf.DesktopStudio.desktop');
         if (!app)
             return;
         // Older installs have no settings action in their desktop file yet.

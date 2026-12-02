@@ -48,7 +48,7 @@ export default class SmokeTest extends Extension {
         this.DesktopIconsUsableArea = {
             uuid: DING_USABLE_AREA_ID,
             setMarginsForExtension: (uuid, margins) => {
-                if (uuid === 'desktop-forge@jrf.local')
+                if (uuid === 'desktop-studio@jrf.local')
                     this._desktopIconMargins = margins;
             },
         };
@@ -74,7 +74,7 @@ export default class SmokeTest extends Extension {
         Main.overview.hide();
         await sleep(500);
         assert(!Main.overview.visible, 'Startup overview did not close');
-        const extension = Main.extensionManager.lookup('desktop-forge@jrf.local');
+        const extension = Main.extensionManager.lookup('desktop-studio@jrf.local');
         const forge = extension?.stateObj;
         if (!forge?._widgets?.length)
             throw new Error(`Production extension did not start: ${extension?.error}`);
@@ -450,7 +450,7 @@ export default class SmokeTest extends Extension {
 
         // Real atomic config/state writes must reach an existing news actor
         // even while layout editing postpones actor reconstruction.
-        const configPath = `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-forge/config.json`;
+        const configPath = `${GLib.getenv('XDG_CONFIG_HOME')}/desktop-studio/config.json`;
         const [, configBytes] = Gio.File.new_for_path(configPath).load_contents(null);
         const originalConfig = JSON.parse(new TextDecoder().decode(configBytes));
         const editingConfig = {...originalConfig, version: 5, edit_layout: true};
@@ -466,7 +466,7 @@ export default class SmokeTest extends Extension {
         assert(!editingNews._headlines.length && !editingNews._pendingData, 'Layout editing retained old topics');
         editingNews.update({ok: true, data: newsData});
         assert(!editingNews._headlines.length, 'Layout editing accepted the previous request');
-        const statePath = `${GLib.getenv('XDG_DATA_HOME')}/desktop-forge/state`;
+        const statePath = `${GLib.getenv('XDG_DATA_HOME')}/desktop-studio/state`;
         GLib.mkdir_with_parents(statePath, 0o755);
         GLib.file_set_contents(`${statePath}/news.json`, JSON.stringify({ok: true, data: {
             ...newsData, request_signature: newsRequestSignature(editingConfig.providers.news),
@@ -841,7 +841,7 @@ export default class SmokeTest extends Extension {
         // The System card's optional sections, rendered by the production
         // module itself (imported from the installed extension, so GJS reuses
         // the class Shell already registered).
-        const forgeDir = Main.extensionManager.lookup('desktop-forge@jrf.local').path;
+        const forgeDir = Main.extensionManager.lookup('desktop-studio@jrf.local').path;
         const {SystemWidget} = await import(GLib.filename_to_uri(
             `${forgeDir}/widgets/system.js`, null));
         const systemStyle = forge._widgets.find(record => record.entry.type === 'system').widget._style;

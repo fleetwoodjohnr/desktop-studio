@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from desktop_forge import config
+from desktop_studio import config
 
 
 class ConfigMigrationTests(unittest.TestCase):

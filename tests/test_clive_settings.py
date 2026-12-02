@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from desktop_forge.clive import service, settings as clive_settings
+from desktop_studio.clive import service, settings as clive_settings
 
 
 class SettingsTests(unittest.TestCase):

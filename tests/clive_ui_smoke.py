@@ -11,7 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk
 
 sys.path.insert(0, os.environ["DF_TEST_ROOT"])
-from desktop_forge.pages import clive
+from desktop_studio.pages import clive
 
 STORED = {"cloud_model": "gemma4:31b", "local_model": "qwen3.5:4b",
           "free_account_confirmed": False, "cloud_enabled": False,
@@ -141,7 +141,7 @@ class FakeClient:
 
 
 clive.Client = FakeClient
-application = Adw.Application(application_id="org.jrf.DesktopForge.CliveSmoke")
+application = Adw.Application(application_id="org.jrf.DesktopStudio.CliveSmoke")
 
 
 def check_access(settings):
@@ -188,7 +188,7 @@ def check_access(settings):
     assert [row.get_title() for row in settings.ask_first.rows] == ["Move files to Trash"], \
         [row.get_title() for row in settings.ask_first.rows]
     # The Connect dialog lists Online Accounts' mail accounts and connects one.
-    from desktop_forge.pages.clive_access import ConnectMailDialog
+    from desktop_studio.pages.clive_access import ConnectMailDialog
     client.goa = [{"goa_id": "g1", "provider": "Google", "address": "me@gmail.com", "oauth": True}]
     connect = ConnectMailDialog(access)
     assert [row.get_title() for row in connect.online_rows] == ["me@gmail.com"], \

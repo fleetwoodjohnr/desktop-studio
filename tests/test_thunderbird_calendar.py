@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from desktop_forge.providers import thunderbird_calendar as thunderbird
+from desktop_studio.providers import thunderbird_calendar as thunderbird
 
 UTC = datetime.timezone.utc
 

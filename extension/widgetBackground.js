@@ -60,9 +60,9 @@ class WallpaperGlass extends St.Widget {
             mode: Shell.BlurMode.ACTOR,
             brightness: style.dark ? 0.82 : 1.0,
         });
-        this._sample.add_effect_with_name('desktop-forge-wallpaper-blur', this._blur);
+        this._sample.add_effect_with_name('desktop-studio-wallpaper-blur', this._blur);
         this._mask = new RoundedMask();
-        this.add_effect_with_name('desktop-forge-rounded-mask', this._mask);
+        this.add_effect_with_name('desktop-studio-rounded-mask', this._mask);
         this._ensureBackground();
 
         owner.connectObject(
@@ -153,7 +153,7 @@ class WallpaperGlass extends St.Widget {
             // renderers; retry only after an explicit appearance/geometry change.
             this._geometryKey = key;
             this.hide();
-            logError(error, 'desktop-forge: wallpaper glass unavailable');
+            logError(error, 'desktop-studio: wallpaper glass unavailable');
         }
     }
 

@@ -9,10 +9,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from desktop_forge.clive import settings as clive_settings
-from desktop_forge.clive.integrations import AccessDisabled, AccessStore, build_registry
-from desktop_forge.clive.integrations import mail, media, notes, terminal
-from desktop_forge.clive.integrations import git as git_integration
+from desktop_studio.clive import settings as clive_settings
+from desktop_studio.clive.integrations import AccessDisabled, AccessStore, build_registry
+from desktop_studio.clive.integrations import mail, media, notes, terminal
+from desktop_studio.clive.integrations import git as git_integration
 
 
 class Context:
@@ -143,7 +143,7 @@ class TerminalTests(IntegrationCase):
         self.registry.set("terminal", enabled=True)
         paths = terminal._hidden_paths(self.ctx)
         self.assertIn(str(self.home / "Notes"), paths, "a switched-off app's folder stayed visible")
-        self.assertIn(str(self.home / ".config/desktop-forge"), paths)
+        self.assertIn(str(self.home / ".config/desktop-studio"), paths)
 
     @unittest.skipUnless(shutil.which("bwrap"), "bubblewrap is not installed")
     def test_a_real_command_cannot_write_while_change_files_is_off(self):
@@ -297,7 +297,7 @@ class FakeCalendar:
 class CalendarTests(IntegrationCase):
     def setUp(self):
         super().setUp()
-        from desktop_forge.clive.integrations import calendar
+        from desktop_studio.clive.integrations import calendar
         self.calendar = calendar
         self.fake = FakeCalendar()
         self.enterContext(patch.object(calendar, "_backend", self.fake))

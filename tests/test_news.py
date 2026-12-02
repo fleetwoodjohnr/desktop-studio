@@ -11,10 +11,10 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from desktop_forge import config
-from desktop_forge.daemon import service
-from desktop_forge.providers import news
-from desktop_forge.providers.base import ProviderError
+from desktop_studio import config
+from desktop_studio.daemon import service
+from desktop_studio.providers import news
+from desktop_studio.providers.base import ProviderError
 
 
 RSS = b"""<?xml version="1.0" encoding="UTF-8"?>

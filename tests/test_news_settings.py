@@ -7,8 +7,8 @@ from pathlib import Path
 from types import MethodType, SimpleNamespace
 from unittest.mock import Mock, patch
 
-from desktop_forge import config
-from desktop_forge.pages.widgets import WidgetsPage, _NewsFeedsDialog, _NewsTopicsDialog, _topic_summary
+from desktop_studio import config
+from desktop_studio.pages.widgets import WidgetsPage, _NewsFeedsDialog, _NewsTopicsDialog, _topic_summary
 
 
 class NewsSettingsTests(unittest.TestCase):

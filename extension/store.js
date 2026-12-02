@@ -1,5 +1,5 @@
 /**
- * The extension's side of the JSON contract described in desktop_forge/config.py.
+ * The extension's side of the JSON contract described in desktop_studio/config.py.
  *
  * Both the GTK app and this extension write config.json, and now both write
  * the reminder store as well, so every write here is atomic and every write
@@ -11,13 +11,13 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 export const CONFIG_PATH = GLib.build_filenamev(
-    [GLib.get_user_config_dir(), 'desktop-forge', 'config.json']);
+    [GLib.get_user_config_dir(), 'desktop-studio', 'config.json']);
 export const STATE_DIR = GLib.build_filenamev(
-    [GLib.get_user_data_dir(), 'desktop-forge', 'state']);
+    [GLib.get_user_data_dir(), 'desktop-studio', 'state']);
 export const REMINDERS_PATH = GLib.build_filenamev(
-    [GLib.get_user_data_dir(), 'desktop-forge', 'reminders.json']);
+    [GLib.get_user_data_dir(), 'desktop-studio', 'reminders.json']);
 export const TODOS_PATH = GLib.build_filenamev(
-    [GLib.get_user_data_dir(), 'desktop-forge', 'todos.json']);
+    [GLib.get_user_data_dir(), 'desktop-studio', 'todos.json']);
 
 export const TODO_STATUSES = ['todo', 'in_progress', 'blocked', 'done'];
 
@@ -97,7 +97,7 @@ export function writeJson(path, payload) {
         } catch {
             // Nothing useful to do if even the cleanup fails.
         }
-        logError(error, `desktop-forge: could not write ${path}`);
+        logError(error, `desktop-studio: could not write ${path}`);
         return false;
     }
 }

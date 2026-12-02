@@ -11,7 +11,7 @@ import tempfile
 import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-test_dir = Path(tempfile.mkdtemp(prefix='desktop-forge-customize-test-'))
+test_dir = Path(tempfile.mkdtemp(prefix='desktop-studio-customize-test-'))
 os.environ['XDG_CONFIG_HOME'] = str(test_dir / 'config')
 os.environ['XDG_DATA_HOME'] = str(test_dir / 'data')
 os.environ['GSETTINGS_BACKEND'] = 'memory'
@@ -19,13 +19,13 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, GLib, Gtk
-from desktop_forge import config
-from desktop_forge.customize import BY_ID, profiles
-from desktop_forge.customize.backends import DESKTOP_PATH
-from desktop_forge.pages.customize import CustomizePage, KEEP_SECONDS
-from desktop_forge.window import DesktopForgeWindow
+from desktop_studio import config
+from desktop_studio.customize import BY_ID, profiles
+from desktop_studio.customize.backends import DESKTOP_PATH
+from desktop_studio.pages.customize import CustomizePage, KEEP_SECONDS
+from desktop_studio.window import DesktopStudioWindow
 
-app = Adw.Application(application_id='org.jrf.DesktopForge.CustomizeSmoke')
+app = Adw.Application(application_id='org.jrf.DesktopStudio.CustomizeSmoke')
 results = {'test_dir': str(test_dir)}
 exit_code = 0
 
@@ -64,7 +64,7 @@ def fail(exc):
 def activate(application):
     try:
         Adw.StyleManager.get_default().set_color_scheme(Adw.ColorScheme.FORCE_LIGHT)
-        window = DesktopForgeWindow(application=application)
+        window = DesktopStudioWindow(application=application)
         window.set_default_size(1000, 780)
         hub = window._pages['overall']
         assert isinstance(hub, CustomizePage), 'Customize failed to load'
@@ -183,7 +183,7 @@ def activate(application):
 
         # Shortcuts: the extension's schema is found in the source tree, and
         # a chosen combination lands in GSettings (memory backend here).
-        from desktop_forge.customize import shortcuts as shortcut_logic
+        from desktop_studio.customize import shortcuts as shortcut_logic
         section = hub.shortcuts
         assert section.store.extension_available, 'The shortcuts schema was not found'
         tiling = shortcut_logic.Shortcut(shortcut_logic.EXTENSION, 'toggle-tiling', 'Turn tiling on or off')

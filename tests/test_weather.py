@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from desktop_forge.providers import weather
+from desktop_studio.providers import weather
 
 
 PAYLOAD = {

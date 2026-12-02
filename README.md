@@ -1,6 +1,6 @@
-# Desktop Forge
+# Desktop Studio
 
-Desktop Forge is a GTK4/libadwaita utility for Fedora GNOME that provides:
+Desktop Studio is a GTK4/libadwaita utility for Fedora GNOME that provides:
 
 1. **Desktop shortcuts** — create launchers for installed apps or scripts and
    repair launchers already on the desktop.
@@ -20,7 +20,7 @@ Built and tested on Fedora 44, GNOME Shell 50, and Wayland.
 ./install.sh
 ```
 
-Then launch **Desktop Forge** from the app grid, or run `desktop-forge`.
+Then launch **Desktop Studio** from the app grid, or run `desktop-studio`.
 
 ## CLIVE assistant
 
@@ -39,7 +39,7 @@ Install its optional Python environment and local model:
 
 ```bash
 ./install.sh --clive
-desktop-forge --clive
+desktop-studio --clive
 ```
 
 The setup downloads Ollama and `qwen3.5:4b` (about 3.4 GB), starts separate user
@@ -211,15 +211,15 @@ follow-up tracking is on), **Privacy** (whether images and attached files may
 go to a cloud model — when withheld, the model is told), and **Advanced**
 (local context window, logging model replies, restarting the service). The
 desktop card's **Manage models…** and **Manage app access…** open these
-directly (`desktop-forge --clive-settings=models`).
+directly (`desktop-studio --clive-settings=models`).
 
 ### Data and privacy
 
 When a cloud model is in use, messages and tool results are sent to Ollama, as
 are screenshots and attachments unless Privacy says otherwise. Chats, actions,
 attachments' extracted text, and agent checkpoints (which never contain file
-contents) stay in `~/.local/share/desktop-forge/clive/`; settings are in
-`~/.config/desktop-forge/clive.json`, App Access in `clive-access.json` and mail
+contents) stay in `~/.local/share/desktop-studio/clive/`; settings are in
+`~/.config/desktop-studio/clive.json`, App Access in `clive-access.json` and mail
 accounts in `clive-mail.json` beside it, with passwords and API keys in GNOME
 Keyring. Deleting a chat removes its messages, actions, checkpoints and pasted
 images. An interrupted task stays paused after a restart.
@@ -227,9 +227,9 @@ images. An interrupted task stays paused after a restart.
 Troubleshooting:
 
 ```bash
-systemctl --user status desktop-forge-clive desktop-forge-ollama
-journalctl --user -u desktop-forge-clive -n 50
-systemctl --user restart desktop-forge-clive
+systemctl --user status desktop-studio-clive desktop-studio-ollama
+journalctl --user -u desktop-studio-clive -n 50
+systemctl --user restart desktop-studio-clive
 ```
 
 **Advanced → Log model replies** (or `CLIVE_DEBUG=1` for the service) writes a
@@ -242,8 +242,8 @@ with a search box above them (try "blur", "gaps" or "clock"). Changes apply to
 the desktop straight away; a bar offers **Revert** until you press **Keep**.
 The undo arrow in a section's header resets that section to its defaults.
 
-Most of it is applied by Desktop Forge's Shell extension from
-`~/.config/desktop-forge/desktop.json`, which the app writes complete. GNOME's
+Most of it is applied by Desktop Studio's Shell extension from
+`~/.config/desktop-studio/desktop.json`, which the app writes complete. GNOME's
 own settings (animations on or off, edge snapping, workspaces, touchpad and
 mouse, clock, wallpaper, lock screen, banners) and Dash to Dock's are changed
 where GNOME keeps them. After installing an update, log out and back in once:
@@ -269,7 +269,7 @@ Profiles export as `.dfprofile` files (JSON with a format marker). Importing
 one checks every value: numbers are clamped to their range, settings this
 version does not know are left out, and picture paths from another computer
 are pointed out. The dock and top bar are never put on the same screen edge.
-Profiles are stored in `~/.config/desktop-forge/profiles/`.
+Profiles are stored in `~/.config/desktop-studio/profiles/`.
 
 ### What each section does
 
@@ -311,7 +311,7 @@ Profiles are stored in `~/.config/desktop-forge/profiles/`.
 - **Desktop & Widgets** — desktop icons and folder colours (below), the
   widgets' grid and magnet distance, and the hot corner.
 - **Wallpaper & Lock** — light and dark pictures, fit and colour, blur and dim
-  behind the desktop, a slideshow from a folder (run by `desktop-forged`), and
+  behind the desktop, a slideshow from a folder (run by `desktop-studiod`), and
   GNOME's lock screen settings.
 - **Notifications** — banners on or off (off is Do Not Disturb), their
   position, how long they stay and their opacity.
@@ -319,10 +319,10 @@ Profiles are stored in `~/.config/desktop-forge/profiles/`.
   held key, and three- and four-finger swipes and three-finger pinches mapped
   to the overview, app grid, show desktop, workspaces, window actions or
   tiling. Changing any three-finger swipe hands all three-finger swipes to
-  Desktop Forge (likewise for four); those left on GNOME default still do
+  Desktop Studio (likewise for four); those left on GNOME default still do
   GNOME's action, without following your fingers. Two-finger gestures stay with
   apps.
-- **Keyboard Shortcuts** — Desktop Forge's own (tiling, focus and swap by
+- **Keyboard Shortcuts** — Desktop Studio's own (tiling, focus and swap by
   direction, snapping, centring, showing the top bar, the scratchpad, opening
   CLIVE; none is set until you choose one), a chosen set of GNOME's, and custom
   commands. The scratchpad keeps one window hidden on every workspace: one
@@ -345,13 +345,13 @@ Open **Customize → Desktop & Widgets** to choose DING's Tiny, Small, Standard,
 Large desktop grid, switch among installed GNOME icon packs, or add a Solid,
 Frosted Glass, or Liquid Glass backplate. The glass controls include tint,
 strength, automatic or custom label contrast, and an optional monochrome
-artwork finish. **System** removes Desktop Forge's styling and leaves the
+artwork finish. **System** removes Desktop Studio's styling and leaves the
 recognizable original artwork unchanged. Icon-pack changes are system-wide,
 so they also appear in Files, the dock, and the app grid.
 
 The glass effect is drawn with a translucent tint, specular gradients, rim,
 and shadow. DING is a separate GTK desktop window and cannot sample the live
-wallpaper for true backdrop blur. Desktop Forge keeps its rules scoped to that
+wallpaper for true backdrop blur. Desktop Studio keeps its rules scoped to that
 window and stores them as a marked, reversible import in the GTK 4 user
 stylesheet; unrelated user CSS is preserved. DING must be installed and
 enabled for desktop sizing and materials.
@@ -401,7 +401,7 @@ Icons NG. **Reset** restores its previous icon; an icon subsequently changed in
 Files is kept. Coloring a folder does not color its contents or children.
 
 Colors and reset history are saved separately in
-`~/.local/share/desktop-forge/folder-colors.json`, with generated SVG icons in
+`~/.local/share/desktop-studio/folder-colors.json`, with generated SVG icons in
 `folder-icons/` beside it. Keep these icons in place while using folder colors.
 If a folder moves, use **Locate** on its unavailable row to update the location.
 Other file managers and symbolic sidebar icons may not display custom colors.
@@ -428,7 +428,7 @@ Calendar events are merged automatically from two places:
   Thunderbird's local calendar cache without modifying it.
 
 Changes from either source are watched, so the calendar card refreshes without
-restarting Desktop Forge. Identical events present through both sources are
+restarting Desktop Studio. Identical events present through both sources are
 shown once.
 
 Cards use adaptive frosted glass with native GNOME Shell wallpaper blur. The
@@ -531,12 +531,12 @@ without being rebuilt.
 ## How it fits together
 
 ```text
-desktop-forge (GTK app) ──writes──> ~/.config/desktop-forge/config.json
-                        ──writes──> ~/.config/desktop-forge/desktop.json (Customize)
+desktop-studio (GTK app) ──writes──> ~/.config/desktop-studio/config.json
+                        ──writes──> ~/.config/desktop-studio/desktop.json (Customize)
                                       |
                                       v
-desktop-forged (Python/systemd user service)
-  providers ──write──> ~/.local/share/desktop-forge/state/*.json
+desktop-studiod (Python/systemd user service)
+  providers ──write──> ~/.local/share/desktop-studio/state/*.json
   reminder scheduler
                                       |
                                       v
@@ -550,12 +550,12 @@ network work never blocks GNOME Shell.
 
 | Path | What it is |
 |---|---|
-| `desktop_forge/backend/` | Desktop-entry writing, app enumeration, diagnostics |
-| `desktop_forge/providers/` | Weather, stocks, calendars, reminders, To-Do, news, system |
-| `desktop_forge/daemon/` | Polling, file watches, and reminder notifications |
-| `desktop_forge/pages/` | GTK settings and launcher UI |
-| `desktop_forge/customize/` | Settings registry, backends, preview, profiles, presets, rules, shortcuts |
-| `desktop_forge/clive/` | Optional D-Bus agent, model transport, task journal, desktop tools |
+| `desktop_studio/backend/` | Desktop-entry writing, app enumeration, diagnostics |
+| `desktop_studio/providers/` | Weather, stocks, calendars, reminders, To-Do, news, system |
+| `desktop_studio/daemon/` | Polling, file watches, and reminder notifications |
+| `desktop_studio/pages/` | GTK settings and launcher UI |
+| `desktop_studio/customize/` | Settings registry, backends, preview, profiles, presets, rules, shortcuts |
+| `desktop_studio/clive/` | Optional D-Bus agent, model transport, task journal, desktop tools |
 | `extension/` | GNOME Shell desktop widgets |
 
 ## Data sources
@@ -576,9 +576,9 @@ The Yahoo endpoint is unofficial and may change. It is isolated behind
 ## Managing it
 
 ```bash
-systemctl --user status desktop-forged
-journalctl --user -u desktop-forged -f
-gnome-extensions info desktop-forge@jrf.local
+systemctl --user status desktop-studiod
+journalctl --user -u desktop-studiod -f
+gnome-extensions info desktop-studio@jrf.local
 ```
 
 ## Tests
@@ -607,7 +607,7 @@ the Customize tab against in-memory GNOME settings: live changes and revert,
 the preset countdown, profiles, search, rules and shortcuts.
 
 With CLIVE installed, run its integration and transport tests using
-`~/.local/share/desktop-forge/clive-venv/bin/python -m unittest discover -s tests`.
+`~/.local/share/desktop-studio/clive-venv/bin/python -m unittest discover -s tests`.
 These cover App Access enforcement (switches changed mid-task, side doors,
 redaction, confirmations in every approval mode), each integration against
 fakes or temporary folders (a real bubblewrap sandbox and real Git included),
@@ -628,20 +628,20 @@ Cloud validation requires your own API key and is separate from these tests.
 
 Reset any folder colors in **Customize** first to restore their previous icons,
 and set **Customize → Windows → Window shadows** back to **App default** to
-remove Desktop Forge's block from the GTK user stylesheets. GNOME and Dash to
+remove Desktop Studio's block from the GTK user stylesheets. GNOME and Dash to
 Dock settings changed in Customize stay as they are; the section reset buttons
 put them back to their defaults.
 
 ```bash
-systemctl --user disable --now desktop-forged.service
-systemctl --user disable --now desktop-forge-clive.service desktop-forge-ollama.service
-rm -f  ~/.config/systemd/user/desktop-forged.service
-rm -f  ~/.config/systemd/user/desktop-forge-clive.service ~/.config/systemd/user/desktop-forge-ollama.service
-rm -f  ~/.local/share/dbus-1/services/org.jrf.DesktopForge.Clive.service
-rm -rf ~/.local/share/gnome-shell/extensions/desktop-forge@jrf.local
-rm -f  ~/.local/bin/desktop-forge ~/.local/bin/desktop-forged ~/.local/bin/desktop-forge-clive
-rm -f  ~/.local/share/applications/org.jrf.DesktopForge.desktop
-rm -rf ~/.local/share/desktop-forge ~/.config/desktop-forge
+systemctl --user disable --now desktop-studiod.service
+systemctl --user disable --now desktop-studio-clive.service desktop-studio-ollama.service
+rm -f  ~/.config/systemd/user/desktop-studiod.service
+rm -f  ~/.config/systemd/user/desktop-studio-clive.service ~/.config/systemd/user/desktop-studio-ollama.service
+rm -f  ~/.local/share/dbus-1/services/org.jrf.DesktopStudio.Clive.service
+rm -rf ~/.local/share/gnome-shell/extensions/desktop-studio@jrf.local
+rm -f  ~/.local/bin/desktop-studio ~/.local/bin/desktop-studiod ~/.local/bin/desktop-studio-clive
+rm -f  ~/.local/share/applications/org.jrf.DesktopStudio.desktop
+rm -rf ~/.local/share/desktop-studio ~/.config/desktop-studio
 ```
 
 Shortcuts created on the desktop are ordinary `.desktop` files and are left

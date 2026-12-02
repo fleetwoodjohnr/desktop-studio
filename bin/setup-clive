@@ -2,7 +2,7 @@
 # Install optional CLIVE dependencies and a user-owned local Ollama runtime.
 set -euo pipefail
 clive_source="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-clive_share="$HOME/.local/share/desktop-forge"
+clive_share="$HOME/.local/share/desktop-studio"
 clive_units="$HOME/.config/systemd/user"
 mkdir -p "$clive_share" "$clive_units" "$HOME/.local/bin" "$HOME/.local/share/dbus-1/services"
 python3 -m venv --system-site-packages "$clive_share/clive-venv"
@@ -34,7 +34,7 @@ else
 fi
 
 if ! curl -fsS --max-time 2 http://127.0.0.1:11434/api/version >/dev/null; then
-    cat > "$clive_units/desktop-forge-ollama.service" <<EOF
+    cat > "$clive_units/desktop-studio-ollama.service" <<EOF
 [Unit]
 Description=CLIVE local Ollama model runtime
 After=network.target
@@ -55,7 +55,7 @@ NoNewPrivileges=true
 WantedBy=default.target
 EOF
     systemctl --user daemon-reload
-    systemctl --user enable --now desktop-forge-ollama.service
+    systemctl --user enable --now desktop-studio-ollama.service
 fi
 
 echo "Downloading Qwen3.5 4B (about 3.4 GB) for local fallback…"
@@ -68,7 +68,7 @@ for attempt in range(30):
     except OSError:
         time.sleep(1)
 else:
-    raise SystemExit('Ollama did not start; inspect desktop-forge-ollama.service')
+    raise SystemExit('Ollama did not start; inspect desktop-studio-ollama.service')
 request = urllib.request.Request('http://127.0.0.1:11434/api/pull',
     data=json.dumps({'model': 'qwen3.5:4b', 'stream': True}).encode(),
     headers={'Content-Type': 'application/json'})
@@ -85,15 +85,15 @@ with urllib.request.urlopen(request, timeout=600) as response:
             last = progress
 PY
 
-chmod +x "$clive_source/bin/desktop-forge-clive"
-ln -sfn "$clive_source/bin/desktop-forge-clive" "$HOME/.local/bin/desktop-forge-clive"
-sed "s#@SRC_DIR@#$clive_source#g" "$clive_source/packaging/systemd/desktop-forge-clive.service.in" > "$clive_units/desktop-forge-clive.service"
-cat > "$HOME/.local/share/dbus-1/services/org.jrf.DesktopForge.Clive.service" <<EOF
+chmod +x "$clive_source/bin/desktop-studio-clive"
+ln -sfn "$clive_source/bin/desktop-studio-clive" "$HOME/.local/bin/desktop-studio-clive"
+sed "s#@SRC_DIR@#$clive_source#g" "$clive_source/packaging/systemd/desktop-studio-clive.service.in" > "$clive_units/desktop-studio-clive.service"
+cat > "$HOME/.local/share/dbus-1/services/org.jrf.DesktopStudio.Clive.service" <<EOF
 [D-BUS Service]
-Name=org.jrf.DesktopForge.Clive
-Exec=$clive_source/bin/desktop-forge-clive
-SystemdService=desktop-forge-clive.service
+Name=org.jrf.DesktopStudio.Clive
+Exec=$clive_source/bin/desktop-studio-clive
+SystemdService=desktop-studio-clive.service
 EOF
 systemctl --user daemon-reload
-systemctl --user enable --now desktop-forge-clive.service
-echo "CLIVE is installed. Open Desktop Forge → CLIVE → settings to add your Ollama API key."
+systemctl --user enable --now desktop-studio-clive.service
+echo "CLIVE is installed. Open Desktop Studio → CLIVE → settings to add your Ollama API key."

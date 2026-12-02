@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from desktop_forge.clive.shell import ShellBridge
+from desktop_studio.clive.shell import ShellBridge
 
 
 windows = ShellBridge().windows()

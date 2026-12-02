@@ -6,7 +6,7 @@ import tempfile
 import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-test_dir = Path(tempfile.mkdtemp(prefix='desktop-forge-folder-test-'))
+test_dir = Path(tempfile.mkdtemp(prefix='desktop-studio-folder-test-'))
 os.environ['XDG_CONFIG_HOME'] = str(test_dir / 'config')
 os.environ['XDG_DATA_HOME'] = str(test_dir / 'data')
 os.environ['GSETTINGS_BACKEND'] = 'memory'
@@ -14,12 +14,12 @@ import gi
 gi.require_version('Gtk', '4.0')
 gi.require_version('Adw', '1')
 from gi.repository import Adw, Gio, GLib, Gtk
-from desktop_forge import config
-from desktop_forge.backend.folder_colors import FolderColors, PRESETS
-from desktop_forge.pages.overall import FolderColorDialog, OverallPage
-from desktop_forge.window import DesktopForgeWindow
+from desktop_studio import config
+from desktop_studio.backend.folder_colors import FolderColors, PRESETS
+from desktop_studio.pages.overall import FolderColorDialog, OverallPage
+from desktop_studio.window import DesktopStudioWindow
 
-app = Adw.Application(application_id='org.jrf.DesktopForge.FolderSmoke')
+app = Adw.Application(application_id='org.jrf.DesktopStudio.FolderSmoke')
 results = {'test_dir': str(test_dir)}
 exit_code = 0
 
@@ -71,8 +71,8 @@ def activate(application):
         store._write_icon(Gio.File.new_for_uri(a.uri), None)
         a = store.apply(a.uri, '#3584e4')
         results['native_metadata'] = 'apply, independent colors, restart, reset and prior-icon restoration passed'
-        window = DesktopForgeWindow(application=application)
-        window.set_title('Desktop Forge folder colors test')
+        window = DesktopStudioWindow(application=application)
+        window.set_title('Desktop Studio folder colors test')
         hub = window._pages['overall']
         assert window._stack.get_visible_child() is hub, 'Customize is not the first tab'
         # The Overall controls now live in Customize's sections.

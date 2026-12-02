@@ -42,7 +42,7 @@ export function newsFilterSignature(options = {}) {
     return JSON.stringify([options.topic_presets ?? [], options.topics ?? []]);
 }
 
-// Keep these defaults in agreement with desktop_forge/config.py. The parity
+// Keep these defaults in agreement with desktop_studio/config.py. The parity
 // test compares actual provider signatures, including omitted settings.
 export const NEWS_TOPIC_IDS = [
     'world', 'us', 'politics', 'business', 'technology', 'ai',

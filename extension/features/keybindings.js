@@ -4,7 +4,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 /**
- * What each Desktop Forge shortcut does. The keys themselves are in the
+ * What each Desktop Studio shortcut does. The keys themselves are in the
  * extension's GSettings schema, edited in Customize → Keyboard Shortcuts;
  * Shell watches them, so a change there applies without a restart.
  */
@@ -50,7 +50,7 @@ export class Keybindings {
                     try {
                         action(context);
                     } catch (error) {
-                        logError(error, `desktop-forge: the ${name} shortcut failed`);
+                        logError(error, `desktop-studio: the ${name} shortcut failed`);
                     }
                 });
             if (added !== Meta.KeyBindingAction.NONE)

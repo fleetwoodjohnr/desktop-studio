@@ -1,7 +1,7 @@
 /**
  * Window rule matching, free of Shell imports so it runs under plain gjs.
  *
- * Mirrors desktop_forge/customize/rules.py `matches`; tests run the shared
+ * Mirrors desktop_studio/customize/rules.py `matches`; tests run the shared
  * fixtures in tests/rules_fixtures.json through both.
  */
 

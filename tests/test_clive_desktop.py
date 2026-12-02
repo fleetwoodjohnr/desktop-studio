@@ -4,10 +4,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 try:
-    from desktop_forge.clive import desktop as desktop_module
+    from desktop_studio.clive import desktop as desktop_module
     from gi.repository import GLib
-    from desktop_forge.clive.desktop import Desktop
-    from desktop_forge.clive.models import Cancelled
+    from desktop_studio.clive.desktop import Desktop
+    from desktop_studio.clive.models import Cancelled
     HAS_DESKTOP = True
 except (ImportError, ValueError):
     HAS_DESKTOP = False

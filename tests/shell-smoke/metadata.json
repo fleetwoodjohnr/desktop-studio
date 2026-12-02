@@ -1,6 +1,6 @@
 {
-  "uuid": "desktop-forge-smoke@jrf.local",
-  "name": "Desktop Forge isolated rendering tests",
+  "uuid": "desktop-studio-smoke@jrf.local",
+  "name": "Desktop Studio isolated rendering tests",
   "description": "Used only by tests/run_shell_smoke.sh",
   "shell-version": [
     "50"

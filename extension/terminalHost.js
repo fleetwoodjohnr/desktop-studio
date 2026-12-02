@@ -51,7 +51,7 @@ class TerminalPreview extends St.Widget {
 
 /**
  * The Terminal cards' windows. GNOME Shell cannot draw a terminal, so each
- * card gets a `desktop-forge --terminal` process (desktop_forge/terminal.py)
+ * card gets a `desktop-studio --terminal` process (desktop_studio/terminal.py)
  * whose see-through window is pinned over the card: on every workspace,
  * under every other window, out of Alt+Tab and the overview.
  *
@@ -181,15 +181,15 @@ export class TerminalHost {
     }
 
     _start(record) {
-        const command = GLib.find_program_in_path('desktop-forge') ??
-            GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'desktop-forge']);
+        const command = GLib.find_program_in_path('desktop-studio') ??
+            GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'desktop-studio']);
         const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
         let client;
         try {
             client = Meta.WaylandClient.new_subprocess(global.context,
                 launcher, [command, '--terminal', record.theme, record.id]);
         } catch (error) {
-            logError(error, 'desktop-forge: could not start the terminal');
+            logError(error, 'desktop-studio: could not start the terminal');
             record.failed = true;
             this._onChange(record.id);
             return;
@@ -211,7 +211,7 @@ export class TerminalHost {
         this._release(record);
         // ponytail: simple crash guard, backoff if it flaps
         if (GLib.get_monotonic_time() - record.started < FLAPPING_US) {
-            console.warn('desktop-forge: the terminal exited right after starting; not restarting it');
+            console.warn('desktop-studio: the terminal exited right after starting; not restarting it');
             record.failed = true;
         } else {
             record.restartId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, RESTART_MS, () => {

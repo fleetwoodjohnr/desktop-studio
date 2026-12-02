@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.insert(0, os.environ["DF_TEST_ROOT"])
-from desktop_forge.terminal import Gtk, GLib, TerminalWindow, main
+from desktop_studio.terminal import Gtk, GLib, TerminalWindow, main
 
 reported = set()
 

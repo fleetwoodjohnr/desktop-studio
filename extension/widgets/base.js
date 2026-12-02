@@ -116,7 +116,7 @@ export const DesktopWidget = GObject.registerClass({
         } catch (error) {
             // Translucent gradients remain a complete visual fallback on
             // Shell versions or renderers that cannot create a blur pipeline.
-            logError(error, 'desktop-forge: native glass blur unavailable');
+            logError(error, 'desktop-studio: native glass blur unavailable');
         }
     }
 
@@ -175,7 +175,7 @@ export const DesktopWidget = GObject.registerClass({
      */
     update(state) {
         if (!state) {
-            this.setStatus('Waiting for desktop-forged…', false);
+            this.setStatus('Waiting for desktop-studiod…', false);
             return;
         }
         if (state.data)

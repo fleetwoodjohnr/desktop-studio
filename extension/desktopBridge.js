@@ -3,9 +3,9 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
 
-export const BUS_NAME = 'org.jrf.DesktopForge.Shell';
-export const OBJECT_PATH = '/org/jrf/DesktopForge/Shell';
-export const INTERFACE = 'org.jrf.DesktopForge.Shell1';
+export const BUS_NAME = 'org.jrf.DesktopStudio.Shell';
+export const OBJECT_PATH = '/org/jrf/DesktopStudio/Shell';
+export const INTERFACE = 'org.jrf.DesktopStudio.Shell1';
 
 const XML = `<node>
   <interface name="${INTERFACE}">

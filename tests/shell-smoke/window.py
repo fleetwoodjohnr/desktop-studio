@@ -12,7 +12,7 @@ from gi.repository import GLib, Gtk
 
 name = sys.argv[1] if len(sys.argv) > 1 else "repaint"
 title = "DF repaint test" if name == "repaint" else f"DF {name} test"
-app = Gtk.Application(application_id=f"org.jrf.DesktopForge.RenderTest.{name}")
+app = Gtk.Application(application_id=f"org.jrf.DesktopStudio.RenderTest.{name}")
 
 
 def activate(application):

@@ -105,7 +105,7 @@ export class Snapping {
                 if (this._isTiled(window)) {
                     this._stopSettling();
                 } else if ((frame.x !== target.x || frame.y !== target.y) && tries-- > 0) {
-                    console.log(`desktop-forge: a late move undid a snap to ${target.x},${target.y}; redoing it`);
+                    console.log(`desktop-studio: a late move undid a snap to ${target.x},${target.y}; redoing it`);
                     window.move_resize_frame(true, target.x, target.y, target.width, target.height);
                 }
             },

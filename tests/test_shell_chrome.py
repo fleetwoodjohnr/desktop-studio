@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from desktop_forge.backend.shell_chrome import DashToDock
+from desktop_studio.backend.shell_chrome import DashToDock
 
 
 class FakeSettings:

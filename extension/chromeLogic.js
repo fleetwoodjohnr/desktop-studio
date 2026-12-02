@@ -5,7 +5,7 @@ export const HIDE_WHEN = Object.freeze(['any', 'focused', 'maximized']);
 export const REVEAL_METHODS = Object.freeze(['hover', 'pressure']);
 export const SENSITIVITIES = Object.freeze(['low', 'medium', 'high']);
 
-// Mirrored by desktop_forge/config.py DEFAULT_CHROME; tests/test_config.py
+// Mirrored by desktop_studio/config.py DEFAULT_CHROME; tests/test_config.py
 // compares the two so they cannot drift apart.
 export const CHROME_DEFAULTS = Object.freeze({
     top_bar: Object.freeze({

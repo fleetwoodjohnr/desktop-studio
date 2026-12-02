@@ -13,8 +13,8 @@ import zlib
 from pathlib import Path
 from unittest.mock import patch
 
-from desktop_forge.clive import attachments
-from desktop_forge.clive.attachments import (MAX_FILES, MAX_TEXT, read_all,
+from desktop_studio.clive import attachments
+from desktop_studio.clive.attachments import (MAX_FILES, MAX_TEXT, read_all,
                                              read_attachment, read_context, turns)
 
 
