@@ -284,6 +284,47 @@ export function dwindleRatio(tree, item, frame, gap = 0) {
     return true;
 }
 
+/**
+ * Make an item at least `size` big: an app whose minimum is bigger than its
+ * tile. Along each axis it overflows, the nearest split across that axis
+ * gives it the room. Returns whether a ratio changed.
+ */
+export function dwindleFit(tree, item, size, gap = 0) {
+    const path = [];
+    const walk = node => {
+        path.push(node);
+        if (isLeaf(node) ? node.item === item : walk(node.a) || walk(node.b))
+            return true;
+        path.pop();
+        return false;
+    };
+    if (!tree || !walk(tree) || !path.at(-1).box)
+        return false;
+    let changed = false;
+    for (const dim of ['width', 'height']) {
+        const grow = size[dim] - path.at(-1).box[dim];
+        if (grow <= 1)
+            continue;  // rounding
+        for (let i = path.length - 2; i >= 0; i--) {
+            const split = path[i];
+            const child = path[i + 1];
+            if (!split.box || !child.box || child.box[dim] >= split.box[dim])
+                continue;  // this split does not cut along `dim`
+            // The splits in between cut the other axis. Grown past their
+            // other side, they would turn and cut this one (dwindle splits
+            // along the longer side).
+            const turn = dim === 'width' ? node => node.box.height - 1 : node => node.box.width;
+            const wanted = Math.min(child.box[dim] + grow, ...path.slice(i + 1, -1).map(turn));
+            const share = wanted / Math.max(1, split.box[dim] - gap);
+            const ratio = clampRatio(split.a === child ? share : 1 - share, 0.1, 0.9);
+            changed ||= ratio !== split.ratio;
+            split.ratio = ratio;
+            break;
+        }
+    }
+    return changed;
+}
+
 /** The first column the scrolling layout shows, so the focused one is in view. */
 export function scrollFirst(first, focus, count, columns) {
     const shown = Math.max(1, Math.min(count, columns));

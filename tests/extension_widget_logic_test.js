@@ -423,6 +423,21 @@ assert(tiling.dwindleNudge(tree, 'b', 0.1) &&
     tiling.dwindleRects(tree, tileArea, {inner: 0, outer: 0}).get('b').width === 720, 'dwindle nudge grows a window');
 tiling.dwindleRatio(tree, 'c', {x: 0, y: 0, width: 300, height: 800});
 assert(tiling.dwindleRects(tree, tileArea, {inner: 0, outer: 0}).get('c').width === 300, 'dwindle mouse resize');
+// An app wider than its tile (KeePassXC): the nearest split across that axis
+// gives it room, here the root split above the a/c one.
+const fit = tiling.dwindleSync(tiling.dwindleSync(null, ['a', 'b']), ['a', 'b', 'c'], ['a']);
+tiling.dwindleRects(fit, tileArea, {inner: 0, outer: 0});
+assert(tiling.dwindleFit(fit, 'c', {width: 700, height: 400}), 'dwindle fit must change the layout');
+let fitted = tiling.dwindleRects(fit, tileArea, {inner: 0, outer: 0});
+assert(fitted.get('c').width === 700 && fitted.get('c').height === 400 && fitted.get('b').x === 700,
+    `dwindle fit must widen the window without overlap: ${JSON.stringify([...fitted])}`);
+assert(!tiling.dwindleFit(fit, 'c', {width: 700, height: 400}), 'a window that fits changes nothing');
+// Wider than the a/c split is tall would turn that split: it stops short.
+tiling.dwindleFit(fit, 'c', {width: 900, height: 400});
+fitted = tiling.dwindleRects(fit, tileArea, {inner: 0, outer: 0});
+assert(fitted.get('c').width === 799 && fitted.get('c').y === 432,
+    `dwindle fit must not turn a split: ${JSON.stringify([...fitted])}`);
+assert(!tiling.dwindleFit(fit, 'c', {width: 900, height: 400}), 'a fit stopped short settles');
 const spiral = tiling.layoutRects('dwindle', 4, tileArea, {inner: 0, outer: 0});
 assert(spiral[0].width === 600 && spiral[1].height === 400 && spiral[2].width === 300,
     `dwindle spirals: ${JSON.stringify(spiral)}`);

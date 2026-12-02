@@ -73,7 +73,7 @@ SEARCH_EXTRAS = (
 
 # Modules this version's Shell extension has; an older running one lacks some.
 EXPECTED_MODULES = {"notifications", "background", "top-bar", "animations", "window-effects",
-                    "window-rules", "workspaces", "widget-grid", "tiling", "snap", "scratchpad", "gestures",
+                    "window-rules", "workspaces", "widget-grid", "tiling", "snap", "scratchpad", "clipboard", "gestures",
                     "keybindings"}
 
 TITLES = {key: title for key, title, _icon in SECTIONS}

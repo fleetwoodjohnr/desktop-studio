@@ -14,9 +14,13 @@ export function describeWindow(window) {
     };
 }
 
+/** wl-copy and wl-paste's 1×1 window, which only exists to get keyboard focus. */
+export const CLIPBOARD_HELPER = 'io.github.bugaevc.wl-clipboard';
+
 /** Ordinary app windows: what effects, rules and tiling act on. */
 export function isAppWindow(window) {
-    if (!window || window.is_skip_taskbar?.() || window.is_override_redirect?.())
+    if (!window || window.is_skip_taskbar?.() || window.is_override_redirect?.() ||
+        window.get_wm_class?.() === CLIPBOARD_HELPER)
         return false;
     const type = window.get_window_type();
     return type === Meta.WindowType.NORMAL || type === Meta.WindowType.DIALOG ||

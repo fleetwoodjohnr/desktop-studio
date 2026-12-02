@@ -312,7 +312,12 @@ export async function runFeatures({forge, launcher}) {
             dragged}, preview ${previewed}, active ${settings().module('snap')._active}, ${
             box4(window.get_frame_rect())} vs ${box4(leftHalf)}`);
     global.display.disconnectObject(grabs);
-    await sleep(300);
+    // A step of an app's own move landing after the drop (where the pointer
+    // left it, mostly off screen) is undone.
+    window.move_frame(true, monitor.x - 400, leftHalf.y);
+    assert(await waitFor(() => framed(window, leftHalf), 1000),
+        `A late move after the drop undid the snap: ${box4(window.get_frame_rect())}`);
+    await sleep(600);
     assert(framed(window, leftHalf), `The snapped floated window was moved again: ${JSON.stringify(window.get_frame_rect())}`);
     window.activate(global.get_current_time());
     await sleep(200);
@@ -344,6 +349,25 @@ export async function runFeatures({forge, launcher}) {
     await waitFor(() => global.get_window_actors().length === openWide - 1, 3000);
     assert(await waitFor(() => framed(tiled, expect(2)[0]) && framed(window, expect(2)[1]), 3000),
         'The layout did not close up after the wide window closed');
+    // wl-copy (KeePassXC clears passwords with `wl-copy -c`) waits for
+    // keyboard focus, which Mutter can withhold while another window has it.
+    // It must finish, give focus back and leave the layout alone. (This
+    // headless session grants focus anyway; it guards the hand-back.)
+    if (GLib.find_program_in_path('wl-copy')) {
+        tiled.activate(global.display.get_current_time_roundtrip());
+        await waitFor(() => tiled.has_focus(), 2000);
+        const clear = launcher.spawnv(['wl-copy', '-c']);
+        let exited = false;
+        clear.wait_async(null, () => {
+            exited = true;
+        });
+        const finished = await waitFor(() => exited, 3000);
+        if (!finished)
+            clear.force_exit();
+        assert(finished, 'wl-copy -c hung waiting for keyboard focus');
+        assert(await waitFor(() => tiled.has_focus(), 2000), 'Focus did not return after wl-copy');
+        assert(framed(tiled, expect(2)[0]) && framed(window, expect(2)[1]), 'wl-copy\'s window joined the layout');
+    }
     // The layout switcher in the top bar.
     const indicator = Main.panel.statusArea['desktop-forge-layout'];
     assert(indicator?.layout === 'columns', `The layout switcher is missing or wrong: ${indicator?.layout}`);

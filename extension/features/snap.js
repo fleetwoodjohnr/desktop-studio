@@ -8,6 +8,8 @@ import {snapRect, zoneAt} from '../tilingLogic.js';
 import {isAppWindow, unmaximizeAny} from '../windowInfo.js';
 
 const POLL_MS = 40;
+// How long a dropped window is held where it snapped.
+const SETTLE_MS = 500;
 const MOVE_OPS = new Set([Meta.GrabOp.MOVING, Meta.GrabOp.MOVING_UNCONSTRAINED]);
 
 /**
@@ -30,9 +32,10 @@ export class Snapping {
         this._pollId = 0;
         this._preview = null;
         this._restore = new WeakMap();
+        this._settling = null;  // {window, token, timeoutId}: a dropped window held where it snapped
         global.display.connectObject(
             'grab-op-begin', (_display, window, op) => this._begin(window, op),
-            'grab-op-end', (_display, window, op) => this._end(window, op), this);
+            'grab-op-end', () => this._end(), this);
     }
 
     update({snap = {}, tiling = {}}) {
@@ -56,6 +59,7 @@ export class Snapping {
     }
 
     centerFocused() {
+        this._stopSettling();
         const window = global.display.focus_window;
         if (!isAppWindow(window) || this._isTiled(window) || window.is_fullscreen())
             return;
@@ -66,24 +70,66 @@ export class Snapping {
             area.y + Math.round((area.height - frame.height) / 2));
     }
 
+    /** Returns where the window was sent, or null. */
     _snap(window, zone) {
+        this._stopSettling();
         const area = window.get_work_area_current_monitor();
         if (zone === 'maximize' && this._gap === 0) {
             window.maximize();
-            return;
+            return null;
         }
         const target = snapRect(zone, area, this._gap);
         if (!target)
-            return;
+            return null;
         if (!this._restore.has(window)) {
             const frame = window.get_frame_rect();
             this._restore.set(window, {width: frame.width, height: frame.height});
         }
         unmaximizeAny(window);
         window.move_resize_frame(true, target.x, target.y, target.width, target.height);
+        return target;
+    }
+
+    /**
+     * Hold a dropped window where it snapped for a moment. Most apps start
+     * their own moves from their title bars, and a step of that move can land
+     * after the drop, putting the window back where the pointer left it:
+     * mostly off the screen's edge.
+     */
+    _settle(window, target) {
+        const token = {};
+        let tries = 2;  // a constraint Mutter keeps applying is not fought
+        window.connectObject(
+            'position-changed', () => {
+                const frame = window.get_frame_rect();
+                if (this._isTiled(window)) {
+                    this._stopSettling();
+                } else if ((frame.x !== target.x || frame.y !== target.y) && tries-- > 0) {
+                    console.log(`desktop-forge: a late move undid a snap to ${target.x},${target.y}; redoing it`);
+                    window.move_resize_frame(true, target.x, target.y, target.width, target.height);
+                }
+            },
+            'unmanaged', () => this._stopSettling(), token);
+        const timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SETTLE_MS, () => {
+            this._settling.timeoutId = 0;
+            this._stopSettling();
+            return GLib.SOURCE_REMOVE;
+        });
+        this._settling = {window, token, timeoutId};
+    }
+
+    _stopSettling() {
+        if (!this._settling)
+            return;
+        const {window, token, timeoutId} = this._settling;
+        this._settling = null;
+        window.disconnectObject(token);
+        if (timeoutId)
+            GLib.source_remove(timeoutId);
     }
 
     _begin(window, op) {
+        this._stopSettling();
         if (!this._active || !isAppWindow(window) || !MOVE_OPS.has(op) || this._isTiled(window))
             return;
         this._dragging = window;
@@ -137,7 +183,7 @@ export class Snapping {
         this._preview?.hide();
     }
 
-    _end(window) {
+    _end() {
         if (this._pollId) {
             GLib.source_remove(this._pollId);
             this._pollId = 0;
@@ -147,11 +193,14 @@ export class Snapping {
         this._dragging = null;
         this._zone = null;
         this._hidePreview();
-        if (dragged && dragged === window && zone)
-            this._snap(window, zone);
+        // The drag's own window: Mutter may name another (a dialog's parent).
+        const target = dragged && zone ? this._snap(dragged, zone) : null;
+        if (target)
+            this._settle(dragged, target);
     }
 
     destroy() {
+        this._stopSettling();
         global.display.disconnectObject(this);
         if (this._pollId) {
             GLib.source_remove(this._pollId);

@@ -12,12 +12,15 @@ import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension
 
 import {actionsFor} from '../rulesLogic.js';
 import {
-    LAYOUTS, dwindleNudge, dwindleRatio, dwindleRects, dwindleSwap, dwindleSync, insertionIndex,
+    LAYOUTS, dwindleFit, dwindleNudge, dwindleRatio, dwindleRects, dwindleSwap, dwindleSync, insertionIndex,
     keptInside, layoutRects, rectAt, resizedRatio, sameRect, scrollFirst, stepIndex,
 } from '../tilingLogic.js';
 import {afterFirstFrame, describeWindow, isAppWindow, maximizeFlags, unmaximizeAny} from '../windowInfo.js';
 
 const GLIDE_MS = 200;
+// How long a window must stay bigger than its tile before it gets a bigger
+// one: until then it may still be answering an older, bigger request.
+const FIT_MS = 300;
 // Focus View: the share of the work area a floated-up window takes.
 const FOCUS_WIDTH = 0.7;
 const FOCUS_HEIGHT = 0.8;
@@ -112,6 +115,7 @@ export class Tiling {
         this._glides = new Map();    // window -> where it was on screen before a move
         this._gliding = new Set();
         this._hidden = new Set();    // windows scrolled out of view
+        this._fits = new Map();      // window -> timeout checking a size its app insists on
         this._anchors = new Map();   // group key -> window a new one opened from
         this._dirty = new Set();
         this._laterId = 0;
@@ -274,6 +278,9 @@ export class Tiling {
         for (const window of this._watched)
             window.disconnectObject(this);
         this._watched.clear();
+        for (const id of this._fits.values())
+            GLib.source_remove(id);
+        this._fits.clear();
         this._own.clear();
         this._glides.clear();
         for (const window of [...this._gliding])
@@ -285,6 +292,9 @@ export class Tiling {
     _forget(window) {
         window.disconnectObject(this);
         this._watched.delete(window);
+        if (this._fits.has(window))
+            GLib.source_remove(this._fits.get(window));
+        this._fits.delete(window);
         memory.floating.delete(window);
         memory.loose.delete(window);
         this._own.delete(window);
@@ -362,12 +372,49 @@ export class Tiling {
         const key = groupKey(window);
         const area = own && key ? this._area(key) : null;
         if (area) {
+            if (frame.width > own.width || frame.height > own.height)
+                this._checkFit(window);
             const at = keptInside(own, frame, area);
             if (frame.x === at.x && frame.y === at.y)
                 return;
         }
         if (key && memory.order.get(key)?.includes(window))
             this._queue(key);
+    }
+
+    /** Bigger than asked (KeePassXC's minimum): once that has settled, make room for it. */
+    _checkFit(window) {
+        if (this._fits.has(window))
+            GLib.source_remove(this._fits.get(window));
+        this._fits.set(window, GLib.timeout_add(GLib.PRIORITY_DEFAULT, FIT_MS, () => {
+            this._fits.delete(window);
+            const own = this._own.get(window);
+            const key = groupKey(window);
+            const frame = window.get_frame_rect();
+            if (own && key && !this._grabbing && (frame.width > own.width || frame.height > own.height) &&
+                this._fit(key, window, own, frame))
+                this._queue(key);
+            return GLib.SOURCE_REMOVE;
+        }));
+    }
+
+    /** Grow a window's tile to the size its app insists on; whether the layout changed. */
+    _fit(key, window, own, frame) {
+        const layout = this._layout(key);
+        if (layout === 'dwindle') {
+            const tree = memory.trees.get(key);
+            return !!tree && dwindleFit(tree, window, frame, this._options(key).inner);
+        }
+        const members = this._members(key);
+        const index = members.indexOf(window);
+        if (frame.width <= own.width || index < 0)
+            return false;
+        const options = this._options(key);
+        const ratio = resizedRatio(layout, members.length, index, frame, this._area(key), options);
+        if (!ratio || ratio === options.ratio)
+            return false;
+        memory.ratios.set(key, ratio);
+        return true;
     }
 
     _grabEnded(window, op) {
@@ -554,7 +601,8 @@ export class Tiling {
             // Asked for this tile already and the app kept a size of its
             // own: move it only. A window bigger than its tile would go
             // off screen, where Mutter does not put it, so it stays inside.
-            // ponytail: it overlaps its neighbour; reserving room for minimum sizes needs them from Mutter.
+            // _fit grows its tile in dwindle, main and stack, and centered.
+            // ponytail: columns, rows, grid, scrolling and monocle have no ratio to give, so there it overlaps.
             const moveOnly = own && sameRect(own, target) && !flags && area;
             const to = moveOnly ? keptInside(target, frame, area) : target;
             if (moveOnly && frame.x === to.x && frame.y === to.y)

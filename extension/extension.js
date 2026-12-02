@@ -15,6 +15,7 @@ import {DesktopBridge} from './desktopBridge.js';
 import {DesktopSettings} from './desktopSettings.js';
 import {WindowAnimations} from './features/animations.js';
 import {BackgroundEffects} from './features/background.js';
+import {ClipboardFocus} from './features/clipboard.js';
 import {Gestures} from './features/gestures.js';
 import {Keybindings} from './features/keybindings.js';
 import {NotificationStyle} from './features/notifications.js';
@@ -321,6 +322,7 @@ export default class DesktopForgeExtension extends Extension {
                 return !!tiling?.tiles(window) && !tiling.alone(window);
             })},
             {name: 'scratchpad', groups: [], create: () => new Scratchpad()},
+            {name: 'clipboard', groups: [], create: () => new ClipboardFocus()},
             {name: 'gestures', groups: ['gestures'], create: () => new Gestures(this._featureContext())},
             {name: 'keybindings', groups: [], create: () =>
                 new Keybindings(this.getSettings(), this._featureContext())},
