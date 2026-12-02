@@ -87,7 +87,7 @@ gsettings set org.gnome.desktop.background picture-uri "file://$test_root/tests/
 gsettings set org.gnome.desktop.background picture-uri-dark "file://$test_root/tests/shell-smoke/wallpaper.svg"
 printf 'Shell test artifacts: %s\n' "$test_dir"
 status=0
-timeout 180s dbus-run-session -- gnome-shell --headless "${x11[@]}" \
+timeout 180s dbus-run-session -- gnome-shell --headless --force-animations "${x11[@]}" \
     --wayland-display=df-smoke "${monitors[@]}" \
     > "$test_dir/shell.log" 2>&1 || status=$?
 if [ -f "$test_dir/result.json" ]; then

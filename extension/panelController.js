@@ -13,7 +13,7 @@ import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension
 import {
     SettleTimer, barOverlap, barShouldShow, chromeStylesheet, edgeActivation,
     panelTranslation, pointerAtEdge, pointerInPanelCorridor, resolveChrome,
-    revealAllowed,
+    rectsIntersect, revealAllowed,
 } from './chromeLogic.js';
 import {DesktopIconsIntegration} from './desktopIconsIntegration.js';
 
@@ -444,9 +444,21 @@ export class PanelController {
             return;
         this._watchedWindows.add(window);
         const changed = () => this._scheduleOverlap();
+        let covered;
+        const geometryChanged = () => {
+            if (this._top.visibility === 'intelligent' && !this._grabbing) {
+                const crossesBar = rectsIntersect(window.get_frame_rect(), this._shownBarRect());
+                // Start a fresh settling period when the answer changes. A
+                // sustained animation on the same side still has a deadline.
+                if (covered !== crossesBar)
+                    this._settle.settled();
+                covered = crossesBar;
+            }
+            changed();
+        };
         window.connectObject(
-            'size-changed', changed,
-            'position-changed', changed,
+            'size-changed', geometryChanged,
+            'position-changed', geometryChanged,
             'workspace-changed', changed,
             'notify::minimized', changed,
             'notify::maximized-horizontally', changed,
