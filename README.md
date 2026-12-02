@@ -16,7 +16,9 @@ Desktop Studio 0.1.0 supports Fedora Workstation 44 and 45 with GNOME Shell 50 a
 
 ## Install
 
-Download the RPM matching your Fedora version from the [0.1.0 release](https://github.com/fleetwoodjohnr/desktop-studio/releases/tag/v0.1.0). From the download directory, run:
+Choose `fc44.noarch.rpm` for Fedora 44 or `fc45.noarch.rpm` for Fedora 45. Each file supports both **x86_64** (Intel and AMD) and **AArch64** (also called **ARM64**). DNF installs native libraries for your CPU. Fedora retired 32-bit ARM (ARMv7/armhfp) in Fedora 37. [Fedora architecture support](https://fedoraproject.org/wiki/Architectures)
+
+Download the matching file from the [0.1.0 release](https://github.com/fleetwoodjohnr/desktop-studio/releases/tag/v0.1.0), then run this command from the download directory.
 
 ```bash
 sudo dnf install ./desktop-studio-0.1.0-1.fc$(rpm -E %fedora).noarch.rpm
