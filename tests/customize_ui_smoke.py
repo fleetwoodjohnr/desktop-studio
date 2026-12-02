@@ -129,6 +129,25 @@ def activate(application):
         assert hub.store.active() == ''
         results['preset_preview'] = f'applied, {KEEP_SECONDS} s countdown, automatic revert passed'
 
+        # Switch through every advertised look via its real GTK action. Check
+        # the persisted backend values and undo a preview after every switch.
+        checked = []
+        for profile in hub.store.presets():
+            before = c.customizer.values()
+            hub.apply_profile(profile)
+            target = c.customizer.expand(hub.store.target(profile, c.customizer.default))
+            current = c.customizer.values(target)
+            for key, actual in current.items():
+                assert actual == target[key], (profile.name, key, target[key], actual)
+            hub._revert()
+            restored = c.customizer.values()
+            assert before == restored, (profile.name, [k for k in before if before[k] != restored[k]])
+            hub.apply_profile(profile)
+            hub._keep()
+            assert "Modified" not in hub.profiles.current_row.get_subtitle(), profile.name
+            checked.append(profile.name)
+        results['preset_transitions'] = checked
+
         # Keep a preset, then drift from it: the In Use row says Modified.
         hub.apply_profile(hub.store.get('preset-minimal'))
         hub._keep()

@@ -49,7 +49,7 @@ PRIVATE_PATHS = (
     ".git-credentials", ".docker/config.json", ".var/app", ".mozilla", ".thunderbird",
     ".config/BraveSoftware", ".config/google-chrome", ".config/chromium", ".config/Signal",
     ".config/discord", ".config/Slack", ".config/evolution", ".local/share/evolution",
-    ".config/goa-1.0", ".config/desktop-studio", ".local/share/desktop-studio",
+    ".config/desktop-forge", ".local/share/desktop-forge", ".config/goa-1.0", ".config/desktop-studio", ".local/share/desktop-studio",
 )
 
 CAPABILITIES = (

@@ -132,7 +132,7 @@ export async function runFeatures({forge, launcher}) {
     assert(inset, `The floating bar is not inset: ${Main.panel.get_transformed_position()} ${Main.panel.width}`);
     const workTop = () => global.workspace_manager.get_active_workspace().get_work_area_for_monitor(
         monitor.index).y;
-    assert(workTop() === monitor.y + 40, `The work area does not clear the floating bar: ${workTop()}`);
+    assert(await waitFor(() => workTop() === monitor.y + 40, 2000), `The work area does not clear the floating bar: ${workTop()}`);
     assert(Main.messageTray.bannerAlignment === Clutter.ActorAlign.END, 'Banners did not move right');
     assert(settings().module('notifications').timeout === 7000, 'The banner time was not applied');
     const background = Main.layoutManager._bgManagers[0].backgroundActor;
@@ -279,7 +279,7 @@ export async function runFeatures({forge, launcher}) {
     await sleep(200);
     tilingModule.toggleFloating();
     assert(await waitFor(() => framed(tiled, expect(1)[0]), 3000), 'Floating a window did not free its tile');
-    const dragger = Clutter.get_default_backend().get_default_seat()
+    const dragger = global.stage.context.get_backend().get_default_seat()
         .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     const pointTo = (x, y) => dragger.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
     const button = state => dragger.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, state);

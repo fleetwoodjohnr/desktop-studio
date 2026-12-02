@@ -12,8 +12,42 @@ export {
     clampPosition, settlePosition, settleResize,
 } from './layoutLogic.js';
 
+/** Zero follows the current primary. Positive numbers are from older configs. */
+export function preferredMonitor(entry) {
+    const layout = Main.layoutManager;
+    if (!entry.monitor)
+        return layout.primaryMonitor;
+    const index = typeof entry.monitor === 'string'
+        ? global.backend.get_monitor_manager().get_monitor_for_connector(entry.monitor)
+        : entry.monitor;
+    return layout.monitors[index] ?? null;
+}
+
 export function monitorForEntry(entry) {
-    return Main.layoutManager.monitors[entry.monitor] ?? Main.layoutManager.primaryMonitor;
+    return preferredMonitor(entry) ?? Main.layoutManager.primaryMonitor;
+}
+
+/** Pin old secondary-monitor indices once the corresponding outputs are present. */
+export function migrateMonitorChoices(config) {
+    const manager = global.backend.get_monitor_manager();
+    const entries = [...(config.widgets ?? []), ...Object.values(config.layouts ?? {}).flat()];
+    const legacy = entries.filter(entry => Number.isInteger(entry?.monitor) && entry.monitor > 0);
+    if (!legacy.length)
+        return false;
+    const connectors = new Map();
+    for (const output of manager.get_monitors()) {
+        const connector = output.get_connector();
+        connectors.set(manager.get_monitor_for_connector(connector), connector);
+    }
+    let changed = false;
+    for (const entry of legacy) {
+        const connector = connectors.get(entry.monitor);
+        if (connector) {
+            entry.monitor = connector;
+            changed = true;
+        }
+    }
+    return changed;
 }
 
 /**

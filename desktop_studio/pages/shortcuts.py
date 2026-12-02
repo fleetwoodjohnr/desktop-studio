@@ -25,7 +25,7 @@ class ShortcutsPage(Gtk.Box):
         self.manage = ManagePage(toast_overlay)
 
         self._stack.add_titled_with_icon(
-            InstalledAppsPage(toast_overlay), "installed", "Installed Apps",
+            InstalledAppsPage(toast_overlay, on_created=self.manage.refresh), "installed", "Installed Apps",
             "view-grid-symbolic",
         )
         self._stack.add_titled_with_icon(

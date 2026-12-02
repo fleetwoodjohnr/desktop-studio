@@ -48,7 +48,7 @@ class SystemWidget extends DesktopWidget {
 
     _addMeter(body, label) {
         const group = new St.BoxLayout({
-            style_class: 'df-meter-group', vertical: true, x_expand: true,
+            style_class: 'df-meter-group', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         const header = new St.BoxLayout({x_expand: true});
         header.add_child(new St.Label({
@@ -66,12 +66,12 @@ class SystemWidget extends DesktopWidget {
 
     _buildThermals(body) {
         this._thermals = new St.BoxLayout({
-            style_class: 'df-system-section', vertical: true, x_expand: true,
+            style_class: 'df-system-section', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         this._thermals.add_child(new St.Label({
             style_class: 'df-meter-label', text: 'Temperatures',
         }));
-        this._chipRows = new St.BoxLayout({vertical: true, x_expand: true});
+        this._chipRows = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         this._thermals.add_child(this._chipRows);
         this._thermalSignature = null;
         body.add_child(this._thermals);
@@ -79,7 +79,7 @@ class SystemWidget extends DesktopWidget {
 
     _buildNetwork(body) {
         const section = new St.BoxLayout({
-            style_class: 'df-system-section', vertical: true, x_expand: true,
+            style_class: 'df-system-section', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         const header = new St.BoxLayout({x_expand: true, style_class: 'df-system-network'});
         this._networkIcon = new St.Icon({

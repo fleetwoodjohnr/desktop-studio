@@ -23,6 +23,8 @@ class DesktopStudioApplication(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        from .upgrade import prepare
+        prepare()
         self._load_stylesheet()
         action = Gio.SimpleAction.new("clive", None)
         action.connect("activate", lambda *_: self._open_clive())

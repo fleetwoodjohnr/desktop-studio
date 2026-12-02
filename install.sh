@@ -120,16 +120,15 @@ install_app() {
         fi
     fi
 
-    chmod +x "$src_dir/bin/desktop-studio" "$src_dir/bin/desktop-studiod"
-    ln -sfn "$src_dir/bin/desktop-studio" "$BIN_DIR/desktop-studio"
-    ln -sfn "$src_dir/bin/desktop-studiod" "$BIN_DIR/desktop-studiod"
-    # Remove the launcher left by older releases that shipped a separate
-    # widget renderer.
-    rm -f "$BIN_DIR/desktop-studio-widgets"
-    ln -sfn "$src_dir/packaging/org.jrf.DesktopStudio.desktop" \
-        "$APPS_DIR/org.jrf.DesktopStudio.desktop"
-    ln -sfn "$src_dir/packaging/icons/org.jrf.DesktopStudio.svg" \
-        "$ICON_DIR/org.jrf.DesktopStudio.svg"
+    mkdir -p "$SHARE_DIR/bin" "$SHARE_DIR/packaging/systemd"
+    install -m755 "$src_dir"/bin/{desktop-studio,desktop-studiod,desktop-studio-clive,setup-clive} "$SHARE_DIR/bin/"
+    install -m644 "$src_dir/requirements-clive.txt" "$SHARE_DIR/"
+    install -m644 "$src_dir"/packaging/systemd/*.in "$SHARE_DIR/packaging/systemd/"
+    for launcher in desktop-studio desktop-studiod desktop-studio-clive; do
+        ln -sfn "$SHARE_DIR/bin/$launcher" "$BIN_DIR/$launcher"
+    done
+    install -m644 "$src_dir/packaging/org.jrf.DesktopStudio.desktop" "$APPS_DIR/"
+    install -m644 "$src_dir/packaging/icons/org.jrf.DesktopStudio.svg" "$ICON_DIR/"
 
     require_cmd update-desktop-database && update-desktop-database "$APPS_DIR" || true
     require_cmd gtk-update-icon-cache &&
@@ -147,23 +146,13 @@ install_service() {
         return
     fi
 
-    # systemd sets up the service's mount namespace before it runs, and a
-    # ReadWritePaths entry that does not exist yet makes that fail outright
-    # (226/NAMESPACE). The daemon creates these itself at startup, but that is
-    # far too late -- they have to exist before the unit is started.
-    mkdir -p "$HOME/.config/desktop-studio" "$HOME/.local/share/desktop-studio/state"
-
     mkdir -p "$SYSTEMD_USER_DIR"
-    sed "s#@SRC_DIR@#$src_dir#g" \
-        "$src_dir/packaging/systemd/desktop-studiod.service.in" \
-        > "$SYSTEMD_USER_DIR/desktop-studiod.service"
+    for unit in desktop-studiod desktop-studio-clive; do
+        sed "s#@SRC_DIR@#$SHARE_DIR#g" "$src_dir/packaging/systemd/$unit.service.in" \
+            > "$SYSTEMD_USER_DIR/$unit.service"
+    done
+    systemctl --user daemon-reload
 
-    if ! systemctl --user daemon-reload || \
-        ! systemctl --user enable desktop-studiod.service || \
-        ! systemctl --user restart desktop-studiod.service; then
-        echo "warning: could not start the widget data service — retry with:" >&2
-        echo "  systemctl --user daemon-reload && systemctl --user enable --now desktop-studiod.service" >&2
-    fi
 }
 
 # The GNOME Shell extension is what actually draws the widgets. It is optional:
@@ -270,11 +259,11 @@ main() {
     local src_dir
     src_dir="$(resolve_src_dir)"
     install_app "$src_dir"
-    python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from desktop_studio import config; config.migrate()' "$src_dir"
     install_service "$src_dir"
+    python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); from desktop_studio import config, upgrade; upgrade.prepare(); config.migrate()' "$src_dir"
     install_extension "$src_dir"
     if [[ "$with_clive" == true ]]; then
-        bash "$src_dir/bin/setup-clive"
+        bash "$SHARE_DIR/bin/setup-clive"
     fi
     print_summary "$src_dir"
 }

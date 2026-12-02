@@ -8,6 +8,8 @@ case "${1:-}" in
     '') export DF_TEST_NEWS_ONLY=0 ;;
     --news) export DF_TEST_NEWS_ONLY=1 ;;
     # Two displays side by side, for the top bar's multi-monitor behavior.
+    --monitors) export DF_TEST_NEWS_ONLY=0 DF_TEST_MODE=monitors
+                monitors+=(--virtual-monitor=1000x700) ;;
     --top-bar) export DF_TEST_NEWS_ONLY=0 DF_TEST_MODE=topbar
                monitors+=(--virtual-monitor=1000x700) ;;
     # The desktop.json modules: window effects, rules, animations, chrome.
@@ -15,12 +17,13 @@ case "${1:-}" in
     --features) export DF_TEST_NEWS_ONLY=0 DF_TEST_MODE=features
                 x11=() ;;
     --terminal) export DF_TEST_NEWS_ONLY=0 DF_TEST_MODE=terminal ;;
-    *) echo 'Usage: tests/run_shell_smoke.sh [--news|--top-bar|--features|--terminal]' >&2; exit 2 ;;
+    *) echo 'Usage: tests/run_shell_smoke.sh [--news|--monitors|--top-bar|--features|--terminal]' >&2; exit 2 ;;
 esac
 test_root="$(cd "$(dirname "$0")/.." && pwd)"
 test_dir="$(mktemp -d /tmp/desktop-studio-shell-test-XXXXXX)"
 export DF_TEST_ROOT="$test_root" DF_TEST_DIR="$test_dir"
 export XDG_CONFIG_HOME="$test_dir/config" XDG_DATA_HOME="$test_dir/data"
+export XDG_STATE_HOME="$test_dir/state" GTK_A11Y=none
 export XDG_CACHE_HOME="$test_dir/cache" XDG_RUNTIME_DIR="$test_dir/runtime"
 export GSETTINGS_BACKEND=keyfile LIBGL_ALWAYS_SOFTWARE=1
 export XDG_SESSION_TYPE=wayland
@@ -68,7 +71,7 @@ gsettings set org.gnome.shell.extensions.dash-to-dock hide-delay 0.2
 # whether or not the dock demands pressure.
 gsettings set org.gnome.shell.extensions.dash-to-dock require-pressure-to-show true
 gsettings set org.gnome.shell.extensions.dash-to-dock intellihide-mode 'MAXIMIZED_WINDOWS'
-gsettings set org.gnome.shell welcome-dialog-last-shown-version '50.4'
+gsettings set org.gnome.shell welcome-dialog-last-shown-version "$(gnome-shell --version | awk '{ print $NF }')"
 # The features run animates for real; the others need settled frames.
 if [ "$DF_TEST_MODE" = features ]; then
     gsettings set org.gnome.desktop.interface enable-animations true

@@ -80,7 +80,10 @@ def _shell_proxy() -> Gio.DBusProxy | None:
 
 
 def status() -> Status:
-    installed = os.path.isdir(INSTALL_PATH)
+    installed = os.path.isdir(INSTALL_PATH) or any(
+        os.path.isdir(os.path.join(root, "gnome-shell", "extensions", UUID))
+        for root in GLib.get_system_data_dirs()
+    )
     proxy = _shell_proxy()
 
     known = enabled = running = False

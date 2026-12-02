@@ -20,8 +20,8 @@ from gi.repository import Gio, GLib, Gtk
 DING_UUID = "ding@rastersoft.com"
 DING_SCHEMA = "org.gnome.shell.extensions.ding"
 ICON_SIZES = ("tiny", "small", "standard", "large")
-START_MARKER = "/* Desktop Studio desktop-icon styles: begin */"
-END_MARKER = "/* Desktop Studio desktop-icon styles: end */"
+START_MARKER = "/* Desktop Forge desktop-icon styles: begin */"
+END_MARKER = "/* Desktop Forge desktop-icon styles: end */"
 GTK_CSS_PATH = Path(GLib.get_user_config_dir()) / "gtk-4.0" / "gtk.css"
 GENERATED_CSS_PATH = Path(GLib.get_user_config_dir()) / "desktop-studio" / "desktop-icons.css"
 
@@ -30,6 +30,22 @@ GENERATED_CSS_PATH = Path(GLib.get_user_config_dir()) / "desktop-studio" / "desk
 class IconTheme:
     identifier: str
     name: str
+
+
+def renderer_active() -> bool | None:
+    """Return DING's live status, or unknown outside a Shell session."""
+    from .shell_extension import ACTIVE, _shell_proxy
+    proxy = _shell_proxy()
+    if proxy is None:
+        return None
+    try:
+        info = proxy.call_sync(
+            "GetExtensionInfo", GLib.Variant("(s)", (DING_UUID,)),
+            Gio.DBusCallFlags.NONE, 1500, None,
+        ).unpack()[0]
+    except GLib.Error:
+        return None
+    return info.get("state") == ACTIVE
 
 
 class DesktopIcons:

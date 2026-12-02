@@ -20,6 +20,7 @@ class ManagePage(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self._toasts = toast_overlay
 
+        self._generation = 0
         self._content = Adw.PreferencesPage()
         self._groups: list[Adw.PreferencesGroup] = []
 
@@ -45,13 +46,18 @@ class ManagePage(Gtk.Box):
         desktop-file-validate once per entry, which is too slow to block on."""
         self._stack.set_visible_child_name("loading")
 
+        self._generation += 1
+        generation = self._generation
+
         def _worker() -> None:
             entries = scanner.scan_all()
-            GLib.idle_add(self._rebuild, entries)
+            GLib.idle_add(self._rebuild, entries, generation)
 
         threading.Thread(target=_worker, daemon=True).start()
 
-    def _rebuild(self, entries: list[ScannedEntry]) -> bool:
+    def _rebuild(self, entries: list[ScannedEntry], generation: int) -> bool:
+        if generation != self._generation:
+            return GLib.SOURCE_REMOVE
         for group in self._groups:
             self._content.remove(group)
         self._groups.clear()

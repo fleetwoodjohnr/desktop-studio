@@ -86,7 +86,7 @@ class WeatherWidget extends DesktopWidget {
 
 function forecastColumn(label, icon, temperature) {
     const column = new St.BoxLayout({
-        vertical: true, style_class: 'df-forecast-day', x_expand: true,
+        orientation: Clutter.Orientation.VERTICAL, style_class: 'df-forecast-day', x_expand: true,
     });
     column.add_child(new St.Label({text: label}));
     column.add_child(new St.Icon({

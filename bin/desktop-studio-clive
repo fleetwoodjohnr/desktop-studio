@@ -11,6 +11,7 @@ if not environment.exists():
     environment = source / ".venv/bin/python"
 if environment.exists() and Path(sys.prefix).resolve() != environment.parent.parent.resolve():
     os.execv(str(environment), [str(environment), str(Path(__file__).resolve()), *sys.argv[1:]])
-sys.path.insert(0, str(source if (source / "desktop_studio").exists() else installed))
+if (source / "desktop_studio").is_dir():
+    sys.path.insert(0, str(source))
 from desktop_studio.clive.service import main
 raise SystemExit(main())

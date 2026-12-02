@@ -212,7 +212,7 @@ def program_exists(program: str) -> bool:
     return shutil.which(program) is not None
 
 
-def copy_to_desktop(source_path: str, *, dest_dir: Optional[str] = None) -> str:
+def copy_to_desktop(source_path: str, *, dest_dir: Optional[str] = None) -> tuple[str, bool]:
     """Place an already-installed app's entry on the desktop.
 
     The source is round-tripped through a KeyFile rather than copied byte for

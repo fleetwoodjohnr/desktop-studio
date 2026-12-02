@@ -3,7 +3,7 @@
      reads comes from ~/.config/desktop-studio; Shell's keybinding API only
      takes GSettings keys, so these live here. All start unassigned. -->
 <schemalist gettext-domain="desktop-studio">
-  <schema id="org.gnome.shell.extensions.desktop-studio" path="/org/gnome/shell/extensions/desktop-studio/">
+  <schema id="org.gnome.shell.extensions.desktop-studio" path="/org/gnome/shell/extensions/desktop-forge/">
     <key name="toggle-tiling" type="as">
       <default>[]</default>
       <summary>Turn tiling on or off</summary>

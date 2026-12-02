@@ -280,8 +280,8 @@ def _atomic_text(path: Path, contents: str) -> None:
         raise
 
 
-START_MARKER = "/* Desktop Studio window styles: begin */"
-END_MARKER = "/* Desktop Studio window styles: end */"
+START_MARKER = "/* Desktop Forge window styles: begin */"
+END_MARKER = "/* Desktop Forge window styles: end */"
 GTK_CSS_PATHS = tuple(Path(GLib.get_user_config_dir()) / version / "gtk.css"
                       for version in ("gtk-3.0", "gtk-4.0"))
 

@@ -46,7 +46,7 @@ class AddReminderDialog extends ModalDialog {
         }));
 
         const content = new St.BoxLayout({
-            style_class: 'df-dialog-content', vertical: true,
+            style_class: 'df-dialog-content', orientation: Clutter.Orientation.VERTICAL,
         });
         this.contentLayout.add_child(content);
 

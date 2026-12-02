@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {runMonitorChecks} from './monitorChecks.js';
 import {runFeatures} from './featureChecks.js';
 import {runTerminals} from './terminalChecks.js';
 import {runMultiMonitor, runSingleMonitor} from './topBarChecks.js';
@@ -59,7 +60,14 @@ export default class SmokeTest extends Extension {
         this.DesktopIconsUsableArea = null;
     }
 
-    _finish(result) {
+    async _finish(result) {
+        const manager = Main.extensionManager;
+        await manager.unloadExtension(manager.lookup(this.uuid));
+        const production = manager.lookup('desktop-studio@jrf.local');
+        if (production)
+            await manager.unloadExtension(production);
+        // Let Shell render the restored stock panel before destroying the stage.
+        await sleep(250);
         GLib.file_set_contents(`${GLib.getenv('DF_TEST_DIR')}/result.json`, JSON.stringify(result));
         global.context.terminate();
     }
@@ -83,6 +91,11 @@ export default class SmokeTest extends Extension {
             this._finish({ok: true, scope: 'terminal', checks});
             return;
         }
+        if (GLib.getenv('DF_TEST_MODE') === 'monitors') {
+            await runMonitorChecks(forge);
+            this._finish({ok: true, scope: 'monitors'});
+            return;
+        }
         if (GLib.getenv('DF_TEST_MODE') === 'features') {
             const checks = await runFeatures({
                 forge, launcher: new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE}),
@@ -91,7 +104,7 @@ export default class SmokeTest extends Extension {
             return;
         }
         if (GLib.getenv('DF_TEST_MODE') === 'topbar') {
-            const virtualPointer = Clutter.get_default_backend().get_default_seat()
+            const virtualPointer = global.stage.context.get_backend().get_default_seat()
                 .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
             await runMultiMonitor({
                 forge,
@@ -116,7 +129,7 @@ export default class SmokeTest extends Extension {
         todos.update({ok: true, data: todosData});
         await sleep(1000);
         const ticker = news._headlineTickers[0];
-        const pointer = Clutter.get_default_backend().get_default_seat()
+        const pointer = global.stage.context.get_backend().get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         const movePointer = (x, y) => pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
         const [rowX, rowY] = news._feedEntries[0].row.get_transformed_position();
@@ -355,7 +368,6 @@ export default class SmokeTest extends Extension {
         system.show();
         await sleep(200);
         const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
-        launcher.setenv('WAYLAND_DISPLAY', 'df-smoke', true);
         this._windowProcess = launcher.spawnv(['python3', `${GLib.getenv('DF_TEST_ROOT')}/tests/shell-smoke/window.py`]);
         let window;
         for (let i = 0; i < 40 && !window; i++) {
@@ -435,7 +447,6 @@ export default class SmokeTest extends Extension {
         const uiLauncher = new Gio.SubprocessLauncher({
             flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE,
         });
-        uiLauncher.setenv('WAYLAND_DISPLAY', 'df-smoke', true);
         uiLauncher.setenv('GDK_BACKEND', 'wayland', true);
         uiLauncher.setenv('PYTHONDONTWRITEBYTECODE', '1', true);
         const newsUi = uiLauncher.spawnv(['python3', `${GLib.getenv('DF_TEST_ROOT')}/tests/news_settings_ui_smoke.py`]);
@@ -732,7 +743,7 @@ export default class SmokeTest extends Extension {
         // Typing on the desktop, through the real input stack. Shell routes key
         // events to the focused window unless something takes a modal grab, so
         // a card with a bare St.Entry cannot pass from here on.
-        const keyboard = Clutter.get_default_backend().get_default_seat()
+        const keyboard = global.stage.context.get_backend().get_default_seat()
             .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         const press = keyval => {
             keyboard.notify_keyval(GLib.get_monotonic_time(), keyval, Clutter.KeyState.PRESSED);

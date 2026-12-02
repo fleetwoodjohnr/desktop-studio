@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -8,7 +9,7 @@ class CalendarWidget extends DesktopWidget {
     buildBody(body) {
         this.addTitle(body, 'Upcoming', 'x-office-calendar-symbolic');
         this._rows = new St.BoxLayout({
-            style_class: 'df-list', vertical: true, x_expand: true,
+            style_class: 'df-list', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         body.add_child(this._rows);
     }

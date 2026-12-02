@@ -62,7 +62,7 @@ class TodosWidget extends DesktopWidget {
         });
         this._scroll = scroll;
         this._rows = new St.BoxLayout({
-            style_class: 'df-list', vertical: true, x_expand: true,
+            style_class: 'df-list', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         this._rows._delegate = this;
         scroll.set_child(this._rows);

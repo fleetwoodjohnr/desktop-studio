@@ -36,7 +36,7 @@ class ScrollableWidget extends DesktopWidget {
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
         });
         this._rows = new St.BoxLayout({
-            style_class: listClass, vertical: true, x_expand: true,
+            style_class: listClass, orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         this._scroll.set_child(this._rows);
         body.add_child(this._scroll);

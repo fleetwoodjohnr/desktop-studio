@@ -166,12 +166,17 @@ def state_path(provider: str) -> str:
     return os.path.join(STATE_DIR, f"{provider}.json")
 
 
+def _valid_monitor(value: Any) -> bool:
+    return ((type(value) is int and value >= 0)
+            or (isinstance(value, str) and bool(value.strip())))
+
+
 @dataclass
 class Widget:
     type: str
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     enabled: bool = True
-    monitor: int = 0
+    monitor: int | str = 0  # Zero follows primary, a connector pins a display.
     x: int = 40
     y: int = 40
     width: int = 0
@@ -180,6 +185,8 @@ class Widget:
     style: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if not _valid_monitor(self.monitor):
+            self.monitor = 0
         # Zero means "unset" rather than "invisible" -- fill from the type's
         # natural size so a widget added from the GUI or hand-edited into the
         # JSON always has usable dimensions.
@@ -487,8 +494,8 @@ def _clean_layouts(raw: Any) -> dict[str, list[dict[str, Any]]]:
         clean = []
         for entry in entries:
             if (isinstance(entry, dict) and isinstance(entry.get("id"), str)
-                    and all(isinstance(entry.get(f), int) and not isinstance(entry.get(f), bool)
-                            for f in _PLACE_FIELDS)):
+                    and _valid_monitor(entry.get("monitor"))
+                    and all(type(entry.get(f)) is int for f in ("x", "y", "width", "height"))):
                 clean.append({"id": entry["id"], "enabled": entry.get("enabled") is not False,
                               **{f: entry[f] for f in _PLACE_FIELDS}})
         layouts[name] = clean

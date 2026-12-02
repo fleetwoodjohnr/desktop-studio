@@ -189,9 +189,12 @@ class ProfileStore:
             return {**presets.neutral(defaults), **profile.values}
         return dict(profile.values)
 
-    def modified(self, profile: Profile, current: dict, defaults) -> list[str]:
+    def modified(self, profile: Profile, current: dict, defaults, expand=None) -> list[str]:
         """Settings whose current value differs from what the profile sets."""
-        return [i for i, value in self.target(profile, defaults).items()
+        target = self.target(profile, defaults)
+        if expand:
+            target = expand(target)
+        return [i for i, value in target.items()
                 if i in current and current[i] != value]
 
     # -- writing ----------------------------------------------------------

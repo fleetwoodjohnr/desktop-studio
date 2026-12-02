@@ -1,25 +1,27 @@
 """Pick an installed application and drop a launcher on the desktop."""
 from __future__ import annotations
 
-import os
+from collections.abc import Callable
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk
+from gi.repository import Adw, Gio, Gtk
 
 from ..backend import desktop_entry as de
 from ..backend import markup
+from ..backend.desktop_icons import renderer_active
 from ..backend.app_index import AppIndex, InstalledApp
 
 ICON_SIZE = 48
 
 
 class InstalledAppsPage(Gtk.Box):
-    def __init__(self, toast_overlay: Adw.ToastOverlay):
+    def __init__(self, toast_overlay: Adw.ToastOverlay, on_created: Callable[[], None]):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self._toasts = toast_overlay
+        self._on_created = on_created
         self._index = AppIndex()
         self._selected: InstalledApp | None = None
 
@@ -33,6 +35,7 @@ class InstalledAppsPage(Gtk.Box):
 
         self._flow = Gtk.FlowBox(
             selection_mode=Gtk.SelectionMode.SINGLE,
+            activate_on_single_click=False,
             homogeneous=True,
             max_children_per_line=8,
             min_children_per_line=2,
@@ -43,7 +46,7 @@ class InstalledAppsPage(Gtk.Box):
         self._flow.set_margin_end(12)
         self._flow.set_valign(Gtk.Align.START)
         self._flow.connect("selected-children-changed", self._on_selection_changed)
-        self._flow.connect("child-activated", lambda _fb, _child: self._add_selected())
+        self._flow.connect("child-activated", self._activate_tile)
 
         scroller = Gtk.ScrolledWindow(vexpand=True)
         scroller.set_child(self._flow)
@@ -108,6 +111,10 @@ class InstalledAppsPage(Gtk.Box):
         self._selected = children[0].get_child().app if children else None
         self._add_button.set_sensitive(self._selected is not None)
 
+    def _activate_tile(self, flow, child) -> None:
+        flow.select_child(child)
+        self._add_selected()
+
     def _add_selected(self) -> None:
         if self._selected is None:
             return
@@ -117,16 +124,23 @@ class InstalledAppsPage(Gtk.Box):
             self._toasts.add_toast(Adw.Toast(title=markup(f"Could not add: {exc}")))
             return
 
+        self._on_created()
         problems = de.validate(path)
         if problems:
-            message = f"Added {self._selected.name}, but it failed validation"
+            message = f"Saved {path}. The desktop entry failed validation."
         elif not trusted:
-            message = f"{self._selected.name} added. {de.TRUST_HINT}"
+            message = f"Saved {path}. {de.TRUST_HINT}"
         else:
-            message = f"{self._selected.name} added to Desktop"
+            message = f"Saved {path}"
+
+        if renderer_active() is False:
+            message += " Enable Desktop Icons NG to see desktop icons."
 
         toast = Adw.Toast(title=markup(message))
-        toast.set_timeout(8 if not trusted else 5)
+        toast.set_button_label("Show in Files")
+        toast.connect("button-clicked", lambda *_: Gtk.FileLauncher(
+            file=Gio.File.new_for_path(path)).open_containing_folder(self.get_root(), None, None))
+        toast.set_timeout(10)
         self._toasts.add_toast(toast)
 
 

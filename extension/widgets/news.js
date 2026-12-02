@@ -81,7 +81,7 @@ class NewsWidget extends ScrollableWidget {
             style: `color: ${this.accent}; background-color: ${this.surface}`,
         });
         const content = new St.BoxLayout({
-            vertical: true, x_expand: true, x_align: Clutter.ActorAlign.FILL,
+            orientation: Clutter.Orientation.VERTICAL, x_expand: true, x_align: Clutter.ActorAlign.FILL,
             clip_to_allocation: true,
         });
         const headline = new HeadlineTicker(story.title ?? '');

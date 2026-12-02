@@ -3,15 +3,11 @@
   "name": "Desktop Studio Widgets",
   "description": "Renders the widgets configured in Desktop Studio onto the GNOME desktop. Data is supplied by the desktop-studiod daemon.",
   "shell-version": [
-    "45",
-    "46",
-    "47",
-    "48",
-    "49",
-    "50"
+    "50",
+    "51"
   ],
-  "url": "https://github.com/fleetwoodjohnr",
-  "version": 12,
+  "url": "https://github.com/fleetwoodjohnr/desktop-studio",
+  "version": 13,
   "session-modes": [
     "user",
     "unlock-dialog"

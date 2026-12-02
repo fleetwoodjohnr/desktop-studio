@@ -30,7 +30,7 @@ class RemindersWidget extends DesktopWidget {
         header.add_child(add);
 
         this._rows = new St.BoxLayout({
-            style_class: 'df-list', vertical: true, x_expand: true,
+            style_class: 'df-list', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         body.add_child(this._rows);
     }

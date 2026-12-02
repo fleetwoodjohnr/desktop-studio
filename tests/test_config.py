@@ -187,6 +187,7 @@ class WidgetLayoutTests(unittest.TestCase):
 
     def test_layouts_round_trip_and_bad_entries_are_dropped(self) -> None:
         cfg = config.default_config()
+        cfg.widgets[1].monitor = "HDMI-A-1"
         config.save_layout(cfg, "  Focus  ")
         raw = cfg.to_dict()
         raw["layouts"]["x" * 41] = []
@@ -200,6 +201,9 @@ class WidgetLayoutTests(unittest.TestCase):
                 loaded = config.load()
         self.assertEqual(set(loaded.layouts), {"Focus", "Broken"})
         self.assertEqual(loaded.layouts["Focus"], cfg.layouts["Focus"])
+        loaded.widgets[1].monitor = 0
+        config.apply_layout(loaded, "Focus")
+        self.assertEqual(loaded.widgets[1].monitor, "HDMI-A-1")
         self.assertEqual(loaded.layouts["Broken"],
                          [{"id": "ok", "enabled": True, "monitor": 0, "x": 1, "y": 2, "width": 3, "height": 4}])
         with self.assertRaises(ValueError):

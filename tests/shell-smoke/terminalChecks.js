@@ -36,6 +36,9 @@ export async function runTerminals({forge, screenshot}) {
     let process = terminalRecord().client.get_subprocess();
     const peer = forge._terminals._terminals.get('terminal-peer');
     assert(await waitFor(() => peer.window && !peer.cancelWait, 5000), 'Peer terminal did not start');
+    const peerCard = forge._widgets.find(item => item.entry.id === 'terminal-peer').widget;
+    assert(await waitFor(() => same(rect(peerCard), peer.window.get_frame_rect())),
+        'Peer terminal did not settle on its card');
     const peerRect = peer.window.get_frame_rect();
     let actor = window.get_compositor_private();
     const checkFrame = async () => {
@@ -73,7 +76,7 @@ export async function runTerminals({forge, screenshot}) {
     checkPreview();
     const {widget, entry} = cardRecord();
     const editing = forge._editMode;
-    const pointer = Clutter.get_default_backend().get_default_seat()
+    const pointer = global.stage.context.get_backend().get_default_seat()
         .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     const movePointer = (x, y) => pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
     const start = rect(widget);
@@ -123,7 +126,7 @@ export async function runTerminals({forge, screenshot}) {
     await checkFrame();
     checkPreview();
     forge._editMode._settleResize(widget, entry, {horizontal: -1, vertical: -1});
-    const keyboard = Clutter.get_default_backend().get_default_seat()
+    const keyboard = global.stage.context.get_backend().get_default_seat()
         .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
     keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Escape, Clutter.KeyState.PRESSED);
     keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Escape, Clutter.KeyState.RELEASED);

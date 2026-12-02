@@ -7,7 +7,7 @@ import St from 'gi://St';
 
 import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PointerWatcher from 'resource:///org/gnome/shell/ui/pointerWatcher.js';
+import GObject from 'gi://GObject';
 import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {
@@ -658,8 +658,21 @@ export class PanelController {
         }
         if (this._edgeWatch)
             return;
-        this._edgeWatch = PointerWatcher.getPointerWatcher().addWatch(
-            EDGE_POLL_MS, (x, y) => this._edgeMoved(x, y, activation.band));
+        const tracker = global.backend.get_cursor_tracker();
+        const moved = () => {
+            const [px, py] = global.get_pointer();
+            this._edgeMoved(px, py, activation.band);
+        };
+        if (GObject.signal_lookup('position-invalidated', tracker.constructor.$gtype)) {
+            const id = tracker.connect('position-invalidated', moved);
+            this._edgeWatch = () => tracker.disconnect(id);
+        } else {
+            const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, EDGE_POLL_MS, () => {
+                moved();
+                return GLib.SOURCE_CONTINUE;
+            });
+            this._edgeWatch = () => GLib.source_remove(id);
+        }
         // The pointer may already rest on the edge the bar just left.
         const [x, y] = global.get_pointer();
         this._edgeMoved(x, y, activation.band);
@@ -733,7 +746,7 @@ export class PanelController {
     _removeRevealTrigger() {
         this._cancelRevealDelay();
         if (this._edgeWatch) {
-            this._edgeWatch.remove();
+            this._edgeWatch();
             this._edgeWatch = null;
         }
         this._destroyPressureBarrier();

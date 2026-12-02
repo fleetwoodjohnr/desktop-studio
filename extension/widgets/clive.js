@@ -162,8 +162,8 @@ class CliveWidget extends DesktopWidget {
         this._scroll = new St.ScrollView({overlay_scrollbars: true, x_expand: true, y_expand: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC,
             style_class: 'df-subtle-scroll df-clive-scroll'});
-        this._transcript = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'df-clive-transcript'});
-        this._messages = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'df-clive-transcript'});
+        this._transcript = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style_class: 'df-clive-transcript'});
+        this._messages = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, style_class: 'df-clive-transcript'});
         this._partial = label('', 'df-clive-message');
         this._partial.hide();
         this._transcript.add_child(this._messages);
@@ -279,7 +279,7 @@ class CliveWidget extends DesktopWidget {
 
     /** Preview and Approve as one card, so the two are never read apart. */
     _buildPreview() {
-        this._preview = new St.BoxLayout({vertical: true, x_expand: true, visible: false,
+        this._preview = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, visible: false,
             style_class: 'df-clive-preview'});
         this._preview.set_style(`border-color: ${hexToRgba(this.accent, 0.55)}`);
         this._previewHeading = label('Task preview', 'df-clive-speaker');
@@ -301,10 +301,10 @@ class CliveWidget extends DesktopWidget {
     }
 
     _buildConfirmation() {
-        this._confirmation = new St.BoxLayout({vertical: true, x_expand: true, visible: false,
+        this._confirmation = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, visible: false,
             style_class: 'df-clive-preview df-clive-confirmation'});
         this._confirmation.add_child(label('Confirm before CLIVE continues', 'df-clive-speaker df-clive-warning'));
-        this._confirmRows = new St.BoxLayout({vertical: true, x_expand: true});
+        this._confirmRows = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         this._confirmation.add_child(this._confirmRows);
         const row = new St.BoxLayout({style_class: 'df-clive-actions', x_expand: true});
         row.add_child(new St.Widget({x_expand: true}));
@@ -346,10 +346,10 @@ class CliveWidget extends DesktopWidget {
 
     /** The files staged for the next message, listed one per row. */
     _buildAttachments() {
-        this._attachments = new St.BoxLayout({vertical: true, x_expand: true, visible: false,
+        this._attachments = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, visible: false,
             style_class: 'df-clive-preview df-clive-attached'});
         this._attachments.add_child(label('Attached', 'df-clive-speaker'));
-        this._attachmentRows = new St.BoxLayout({vertical: true, x_expand: true,
+        this._attachmentRows = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true,
             style_class: 'df-clive-attachment-rows'});
         this._attachments.add_child(this._attachmentRows);
         return this._attachments;

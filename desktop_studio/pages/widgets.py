@@ -26,7 +26,6 @@ SAVE_DELAY_MS = 500
 # Index order of the "Forecast detail" combo, mapped to the value the weather
 # provider and widget agree on.
 FORECAST_MODES = ["hourly", "daily", "both"]
-MONITOR_LABELS = ["Primary", "Second", "Third", "Fourth"]
 SYSTEM_SENSOR_SETS = ("main", "all")
 TEMPERATURE_UNITS = ("celsius", "fahrenheit")
 # Default System card height and what each optional section adds to it.
@@ -34,11 +33,17 @@ SYSTEM_BASE_HEIGHT = 190
 SYSTEM_SECTION_HEIGHTS = {"show_thermals": 70, "show_network": 62}
 
 
+def _placements(cfg: config.Config) -> dict:
+    return {w.id: {key: getattr(w, key) for key in ("monitor", "x", "y", "width", "height")}
+            for w in cfg.widgets}
+
+
 class WidgetsPage(Adw.PreferencesPage):
     def __init__(self, toast_overlay: Adw.ToastOverlay):
         super().__init__()
         self._toasts = toast_overlay
         self._config = config.load()
+        self._saved_placements = _placements(self._config)
         self._save_source = 0
         self._widget_rows: list[Adw.ExpanderRow] = []
 
@@ -64,6 +69,10 @@ class WidgetsPage(Adw.PreferencesPage):
         self._appearance_group = Adw.PreferencesGroup(title="Appearance")
         self.add(self._appearance_group)
 
+        self._monitors = self.get_display().get_monitors()
+        self._monitor_handler = 0
+        self.connect("map", self._watch_monitors)
+        self.connect("unmap", self._unwatch_monitors)
         self._build_appearance()
         self.refresh_status()
         self._rebuild_widget_list()
@@ -93,7 +102,7 @@ class WidgetsPage(Adw.PreferencesPage):
                 "in — everything else is already set up.",
                 None, None, None,
             )
-        elif state.enabled:
+        elif state.enabled and not state.running:
             # Switched on, not loading. That is an error or an out-of-date
             # marker, and ext.status() has put the reason in `detail`. Enable
             # is not the fix: GNOME Shell imports an extension's code once per
@@ -119,7 +128,7 @@ class WidgetsPage(Adw.PreferencesPage):
         else:
             self._add_status_row(
                 "Widgets are running",
-                "Showing on the desktop.", "Reinstall", self._on_install, None,
+                "Showing on the desktop.", None, None, None,
             )
 
         if not state.daemon_active:
@@ -271,6 +280,15 @@ class WidgetsPage(Adw.PreferencesPage):
             self._widgets_group.add(row)
             self._widget_rows.append(row)
 
+    def _watch_monitors(self, *_args) -> None:
+        self._monitor_handler = self._monitors.connect(
+            "items-changed", lambda *_: self._rebuild_widget_list())
+        self._rebuild_widget_list()
+
+    def _unwatch_monitors(self, *_args) -> None:
+        self._monitors.disconnect(self._monitor_handler)
+        self._monitor_handler = 0
+
     def _build_widget_row(self, widget: config.Widget) -> Adw.ExpanderRow:
         spec = config.WIDGET_TYPES[widget.type]
         row = Adw.ExpanderRow(title=spec["title"], subtitle=f"at {widget.x}, {widget.y}")
@@ -279,11 +297,20 @@ class WidgetsPage(Adw.PreferencesPage):
         enabled.connect("notify::active", self._on_widget_enabled, widget)
         row.add_suffix(enabled)
 
-        monitor = Adw.ComboRow(
-            title="Monitor", model=Gtk.StringList.new(MONITOR_LABELS)
-        )
-        monitor.set_selected(min(widget.monitor, len(MONITOR_LABELS) - 1))
-        monitor.connect("notify::selected", self._on_monitor_changed, widget)
+        choices = [0]
+        labels = ["Primary (follows GNOME)"]
+        for display in self._monitors:
+            connector = display.get_connector()
+            if connector and connector not in choices:
+                choices.append(connector)
+                labels.append(connector)
+        if widget.monitor not in choices:
+            choices.append(widget.monitor)
+            labels.append(f"{widget.monitor} (disconnected)" if isinstance(widget.monitor, str)
+                          else f"Display {widget.monitor + 1} (previous selection)")
+        monitor = Adw.ComboRow(title="Monitor", model=Gtk.StringList.new(labels))
+        monitor.set_selected(choices.index(widget.monitor))
+        monitor.connect("notify::selected", self._on_monitor_changed, widget, choices)
         row.add_row(monitor)
 
         for option_row in self._provider_rows(widget):
@@ -303,8 +330,8 @@ class WidgetsPage(Adw.PreferencesPage):
         widget.enabled = switch.get_active()
         self._schedule_save()
 
-    def _on_monitor_changed(self, combo, _pspec, widget: config.Widget) -> None:
-        widget.monitor = combo.get_selected()
+    def _on_monitor_changed(self, combo, _pspec, widget: config.Widget, choices) -> None:
+        widget.monitor = choices[combo.get_selected()]
         self._schedule_save()
 
     def _on_remove_widget(self, _button, widget: config.Widget) -> None:
@@ -814,6 +841,15 @@ class WidgetsPage(Adw.PreferencesPage):
         # a long-lived Config instance for its many controls, so preserve newer
         # appearance values instead of overwriting them with its startup copy.
         appearance = config.load()
+        if candidate is None:
+            # Keep drag positions and migrated connector choices written by Shell
+            # since this page opened, unless the user just changed that field.
+            latest = _placements(appearance)
+            for widget in outgoing.widgets:
+                for key, original in self._saved_placements.get(widget.id, {}).items():
+                    if widget.id in latest and getattr(widget, key) == original:
+                        setattr(widget, key, latest[widget.id][key])
+            outgoing.layouts = appearance.layouts
         outgoing.chrome = appearance.chrome
         outgoing.desktop_icons = appearance.desktop_icons
         try:
@@ -821,6 +857,7 @@ class WidgetsPage(Adw.PreferencesPage):
         except OSError as exc:
             self._toast(f"Could not save settings: {exc}")
             return False
+        self._saved_placements = _placements(outgoing)
         if candidate is not None:
             self._config = candidate
         if self._save_source:
@@ -889,6 +926,7 @@ class WidgetsPage(Adw.PreferencesPage):
     def reload(self) -> None:
         """Pick up positions the extension wrote while the app was open."""
         self._config = config.load()
+        self._saved_placements = _placements(self._config)
         self._rebuild_widget_list()
         self._rebuild_layouts()
         self.refresh_status()

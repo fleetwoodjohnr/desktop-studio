@@ -85,13 +85,17 @@ with urllib.request.urlopen(request, timeout=600) as response:
             last = progress
 PY
 
-chmod +x "$clive_source/bin/desktop-studio-clive"
+if [[ "$clive_source" != /usr/share/desktop-studio ]]; then
+clive_launcher="$clive_source/bin/desktop-studio-clive"
 ln -sfn "$clive_source/bin/desktop-studio-clive" "$HOME/.local/bin/desktop-studio-clive"
 sed "s#@SRC_DIR@#$clive_source#g" "$clive_source/packaging/systemd/desktop-studio-clive.service.in" > "$clive_units/desktop-studio-clive.service"
+else
+    clive_launcher=/usr/bin/desktop-studio-clive
+fi
 cat > "$HOME/.local/share/dbus-1/services/org.jrf.DesktopStudio.Clive.service" <<EOF
 [D-BUS Service]
 Name=org.jrf.DesktopStudio.Clive
-Exec=$clive_source/bin/desktop-studio-clive
+Exec=$clive_launcher
 SystemdService=desktop-studio-clive.service
 EOF
 systemctl --user daemon-reload

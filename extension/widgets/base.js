@@ -55,7 +55,7 @@ export const DesktopWidget = GObject.registerClass({
 
         this._body = new St.BoxLayout({
             style_class: 'df-widget-body',
-            vertical: true,
+            orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
             y_expand: true,
         });

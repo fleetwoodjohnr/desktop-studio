@@ -212,7 +212,8 @@ class ProfilesSection:
             self.current_row.set_subtitle("Not saved as a profile")
             self.update_row.set_visible(False)
         else:
-            changed = self.store.modified(active, current, self.hub.controller.customizer.default)
+            customizer = self.hub.controller.customizer
+            changed = self.store.modified(active, current, customizer.default, customizer.expand)
             self.current_row.set_title(markup(active.name))
             kind = "Built-in preset" if active.builtin else "Saved profile"
             self.current_row.set_subtitle(markup(

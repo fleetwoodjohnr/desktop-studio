@@ -80,6 +80,52 @@ export function clampPosition(monitor, x, y, width, height) {
     ];
 }
 
+/** Display geometry is temporary. Preserve the saved position for reconnect. */
+export function displayPlacement(entry, monitor, bounds, fallback) {
+    const width = Math.min(bounds.width, Math.max(MIN_WIDTH, entry.width || MIN_WIDTH));
+    const height = Math.min(bounds.height, Math.max(MIN_HEIGHT, entry.height || MIN_HEIGHT));
+    const left = monitor.x + (entry.x ?? 0);
+    const top = monitor.y + (entry.y ?? 0);
+    const [x, y] = clampPosition(bounds, left, top, width, height);
+    return {x, y, width, height, displaced: fallback || x !== left || y !== top ||
+        width < entry.width || height < entry.height};
+}
+
+/** Find the nearest available rectangle bounded by work-area and peer edges. */
+export function avoidOverlap(card, bounds, peers) {
+    const overlap = (x, y) => peers.reduce((sum, p) =>
+        sum + Math.max(0, Math.min(x + card.width, p.x + p.width) - Math.max(x, p.x)) *
+        Math.max(0, Math.min(y + card.height, p.y + p.height) - Math.max(y, p.y)), 0);
+    let bestArea = overlap(card.x, card.y);
+    if (!bestArea)
+        return card;
+    const xs = new Set([bounds.x, card.x, bounds.x + bounds.width - card.width]);
+    const ys = new Set([bounds.y, card.y, bounds.y + bounds.height - card.height]);
+    for (const p of peers) {
+        xs.add(p.x - card.width);
+        xs.add(p.x + p.width);
+        ys.add(p.y - card.height);
+        ys.add(p.y + p.height);
+    }
+    let best = card;
+    let distance = 0;
+    for (const x of xs) {
+        for (const y of ys) {
+            if (x < bounds.x || x + card.width > bounds.x + bounds.width ||
+                y < bounds.y || y + card.height > bounds.y + bounds.height)
+                continue;
+            const area = overlap(x, y);
+            const d = (x - card.x) ** 2 + (y - card.y) ** 2;
+            if (area < bestArea || (area === bestArea && d < distance)) {
+                best = {...card, x, y};
+                bestArea = area;
+                distance = d;
+            }
+        }
+    }
+    return best;
+}
+
 /** Snap a moved card to its monitor grid, screen edges, and nearby cards. */
 export function settlePosition(monitor, x, y, width, height, peers = []) {
     const maxX = Math.max(monitor.x, monitor.x + monitor.width - width);

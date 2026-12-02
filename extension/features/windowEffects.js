@@ -1,9 +1,8 @@
-import Cogl from 'gi://Cogl';
+import {fragmentEffect} from '../shader.js';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
-import Shell from 'gi://Shell';
 
 import {actionsFor} from '../rulesLogic.js';
 import {describeWindow, isAppWindow, maximizeFlags} from '../windowInfo.js';
@@ -32,11 +31,8 @@ function number(value, low, high, fallback) {
  * it. The frame's corners are cut away along with the client-drawn shadow
  * just beyond them, which is square; its shadow along the edges stays.
  */
-const WindowStyleEffect = GObject.registerClass(
-class WindowStyleEffect extends Shell.GLSLEffect {
-    vfunc_build_pipeline() {
-        this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT,
-            'uniform vec2 df_size; uniform vec4 df_bounds; uniform float df_radius;' +
+const Shader = fragmentEffect('DesktopStudioStyledWindow',
+    'uniform vec2 df_size; uniform vec4 df_bounds; uniform float df_radius;' +
             ' uniform float df_border; uniform vec4 df_border_color; uniform float df_dim;' +
             ' uniform float df_alpha; uniform vec4 df_border_color2; uniform float df_gradient;' +
             ' uniform float df_angle;', `
@@ -66,12 +62,14 @@ class WindowStyleEffect extends Shell.GLSLEffect {
                 colour *= 1.0 - corner * smoothstep(-0.5, 0.5, d);
             }
             cogl_color_out = colour * df_alpha;
-            `, false);
-    }
+            `);
+
+const WindowStyleEffect = GObject.registerClass(
+class WindowStyleEffect extends Shader {
 
     setStyle(style) {
         const set = (name, values) =>
-            this.set_uniform_float(this.get_uniform_location(name), values.length, values);
+            this.setVector(name, values);
         set('df_size', style.size);
         set('df_bounds', style.bounds);
         set('df_radius', [style.radius]);
@@ -85,7 +83,7 @@ class WindowStyleEffect extends Shell.GLSLEffect {
     }
 
     setAngle(angle) {
-        this.set_uniform_float(this.get_uniform_location('df_angle'), 1, [angle]);
+        this.setVector('df_angle', [angle]);
         this.queue_repaint();
     }
 });

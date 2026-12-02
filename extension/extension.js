@@ -28,9 +28,10 @@ import {WindowRules} from './features/windowRules.js';
 import {WidgetGrid, WorkspaceWrap} from './features/workspaces.js';
 import {PanelController} from './panelController.js';
 import {
-    MIN_HEIGHT, MIN_WIDTH, clampPosition, monitorForEntry, settlePosition,
+    migrateMonitorChoices, monitorForEntry, preferredMonitor, settlePosition,
     workAreaForEntry,
 } from './geometry.js';
+import {avoidOverlap, displayPlacement} from './layoutLogic.js';
 import {CONFIG_PATH, STATE_DIR, isOwnWrite, readJson, watchJson, writeJson} from './store.js';
 import {TerminalHost} from './terminalHost.js';
 import {systemIsDark} from './themeLogic.js';
@@ -208,6 +209,7 @@ export default class DesktopStudioExtension extends Extension {
         this._configMonitor = null;
         this._rebuildId = 0;
         this._saveId = 0;
+        this._pendingGeometry = new Map();
         this._editMode = null;
         this._rebuildPending = false;
         this._fingerprint = null;
@@ -232,7 +234,10 @@ export default class DesktopStudioExtension extends Extension {
         // (or unplugging it) has to re-place every one of them or they end up
         // stranded off-screen.
         Main.layoutManager.connectObject(
-            'monitors-changed', () => this._positionAll(), this);
+            'monitors-changed', () => {
+                this._onConfigChanged(true);
+                this._positionAll();
+            }, this);
     }
 
     _stopSession() {
@@ -343,7 +348,7 @@ export default class DesktopStudioExtension extends Extension {
     // -- construction ------------------------------------------------------
 
     _build() {
-        const config = readJson(CONFIG_PATH) ?? {widgets: [], style: {}};
+        const config = this._readWidgetConfig() ?? {widgets: [], style: {}};
         this._fingerprint = widgetFingerprint(config);
         this._builtConfig = config;
         this._chromeFingerprint = chromeFingerprint(config);
@@ -617,35 +622,28 @@ export default class DesktopStudioExtension extends Extension {
     }
 
     _positionAll() {
-        for (const {widget, entry} of this._widgets) {
-            const monitor = monitorForEntry(entry);
+        const placements = [];
+        for (const {entry, widget} of this._widgets) {
+            const preferred = preferredMonitor(entry);
+            const monitor = preferred ?? Main.layoutManager.primaryMonitor;
             const bounds = workAreaForEntry(entry);
-            if (!monitor || !bounds)
+            if (!monitor || !bounds || bounds.width <= 0 || bounds.height <= 0)
                 continue;
-
-            const width = Math.min(
-                bounds.width, Math.max(MIN_WIDTH, entry.width || MIN_WIDTH));
-            const height = Math.min(
-                bounds.height, Math.max(MIN_HEIGHT, entry.height || MIN_HEIGHT));
-            widget.set_size(width, height);
-
-            // Coordinates are stored relative to the widget's own monitor, so
-            // a layout survives monitors being rearranged. Clamped rather than
-            // snapped: a saved layout should come back exactly as saved.
-            const [x, y] = clampPosition(
-                bounds,
-                monitor.x + (entry.x ?? 0),
-                monitor.y + (entry.y ?? 0),
-                width, height);
-            widget.set_position(x, y);
+            const card = displayPlacement(entry, monitor, bounds, !preferred);
+            placements.push({entry, widget, card, bounds, monitor});
+        }
+        // Reserve all undisturbed cards first, including intentional overlaps.
+        placements.sort((a, b) => Number(a.card.displaced) - Number(b.card.displaced));
+        const occupied = new Map();
+        for (const {entry, widget, card, bounds, monitor} of placements) {
+            const peers = occupied.get(monitor) ?? [];
+            const rect = card.displaced ? avoidOverlap(card, bounds, peers) : card;
+            peers.push(rect);
+            occupied.set(monitor, peers);
+            widget.set_size(rect.width, rect.height);
+            widget.set_position(rect.x, rect.y);
             if (entry.type === 'terminal')
-                this._terminals.place(entry.id, {x, y, width, height});
-
-            const relativeX = Math.round(x - monitor.x);
-            const relativeY = Math.round(y - monitor.y);
-            if (entry.x !== relativeX || entry.y !== relativeY ||
-                entry.width !== width || entry.height !== height)
-                this._saveGeometry(entry, x, y, width, height);
+                this._terminals.place(entry.id, rect);
         }
         this._queueInteractionUpdate();
     }
@@ -919,14 +917,21 @@ export default class DesktopStudioExtension extends Extension {
         }
     }
 
-    _onConfigChanged() {
+    _readWidgetConfig() {
+        const config = readJson(CONFIG_PATH);
+        if (config && migrateMonitorChoices(config))
+            writeJson(CONFIG_PATH, config);
+        return config;
+    }
+
+    _onConfigChanged(topologyChanged = false) {
         // Our own geometry writes come straight back through this monitor.
         // Rebuilding on them would destroy and recreate the very card the user
         // is dragging, so the write is recognised and ignored.
-        if (isOwnWrite(CONFIG_PATH))
+        if (!topologyChanged && isOwnWrite(CONFIG_PATH))
             return;
 
-        const config = readJson(CONFIG_PATH);
+        const config = this._readWidgetConfig();
         if (!config)
             return;
 
@@ -1040,6 +1045,9 @@ export default class DesktopStudioExtension extends Extension {
         entry.y = Math.round(y - (monitor?.y ?? 0));
         entry.width = Math.round(width);
         entry.height = Math.round(height);
+        this._pendingGeometry.set(entry.id, {
+            x: entry.x, y: entry.y, width: entry.width, height: entry.height,
+        });
 
         if (this._saveId)
             GLib.source_remove(this._saveId);
@@ -1052,16 +1060,13 @@ export default class DesktopStudioExtension extends Extension {
 
     _flushGeometry() {
         this._writeConfig(config => {
-            for (const {entry} of this._widgets) {
-                const stored = config.widgets?.find(w => w.id === entry.id);
-                if (!stored)
-                    continue;
-                stored.x = entry.x;
-                stored.y = entry.y;
-                stored.width = entry.width;
-                stored.height = entry.height;
+            for (const stored of config.widgets) {
+                const edit = this._pendingGeometry.get(stored.id);
+                if (edit)
+                    Object.assign(stored, edit);
             }
         });
+        this._pendingGeometry.clear();
     }
 
     /**

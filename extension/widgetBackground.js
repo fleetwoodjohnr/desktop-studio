@@ -1,5 +1,5 @@
 import Clutter from 'gi://Clutter';
-import Cogl from 'gi://Cogl';
+import {fragmentEffect} from './shader.js';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -11,24 +11,22 @@ import {monitorForEntry} from './geometry.js';
 
 // Applied to the cropped result, AFTER the wallpaper has been blurred. CSS
 // border-radius alone does not clip an actor's children or a blur effect.
-const RoundedMask = GObject.registerClass(
-class RoundedMask extends Shell.GLSLEffect {
-    vfunc_build_pipeline() {
-        this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT,
-            'uniform vec2 card_size; uniform float card_radius;', `
+const Shader = fragmentEffect('DesktopStudioWallpaperMask',
+    'uniform vec2 card_size; uniform float card_radius;', `
             vec2 half_size = card_size * 0.5;
             vec2 p = cogl_tex_coord_in[0].xy * card_size - half_size;
             vec2 q = abs(p) - half_size + vec2(card_radius);
             float distance = length(max(q, vec2(0.0)))
                 + min(max(q.x, q.y), 0.0) - card_radius;
             cogl_color_out *= 1.0 - smoothstep(-0.5, 0.5, distance);
-            `, false);
-    }
+            `);
+
+const RoundedMask = GObject.registerClass(
+class RoundedMask extends Shader {
 
     setGeometry(width, height, radius) {
-        this.set_uniform_float(this.get_uniform_location('card_size'), 2,
-            [width, height]);
-        this.set_uniform_float(this.get_uniform_location('card_radius'), 1,
+        this.setVector('card_size', [width, height]);
+        this.setVector('card_radius',
             [Math.min(radius, width / 2, height / 2)]);
     }
 });

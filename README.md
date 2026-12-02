@@ -12,13 +12,19 @@ Desktop Studio is a GTK4/libadwaita utility for Fedora GNOME that provides:
    wallpaper and notifications, with presets and shareable profiles, all set
    graphically in **Customize**.
 
-Built and tested on Fedora 44, GNOME Shell 50, and Wayland.
+Desktop Studio 0.1.0 supports Fedora Workstation 44 and 45 with GNOME Shell 50 and 51 on Wayland.
 
 ## Install
 
+Download the RPM matching your Fedora version from the [0.1.0 release](https://github.com/fleetwoodjohnr/desktop-studio/releases/tag/v0.1.0). From the download directory, run:
+
 ```bash
-./install.sh
+sudo dnf install ./desktop-studio-0.1.0-1.fc$(rpm -E %fedora).noarch.rpm
 ```
+
+Open Desktop Studio once to adopt an existing Desktop Forge installation and start the widget data service. Open **Widgets** to check extension status. If GNOME has not scanned the newly installed extension yet, log out and back in, then press **Enable** if offered. Desktop launchers are saved in your XDG Desktop folder. Install and enable Desktop Icons NG to display them on GNOME.
+
+For a per-user install from source, run `./install.sh`. For the optional CLIVE environment, run `desktop-studio-setup-clive` after an RPM installation or `./install.sh --clive` from source. Re-run CLIVE setup after a Fedora upgrade that changes Python's minor version.
 
 Then launch **Desktop Studio** from the app grid, or run `desktop-studio`.
 
