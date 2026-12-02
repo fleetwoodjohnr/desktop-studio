@@ -47,11 +47,11 @@ export async function runTerminals({forge, screenshot}) {
         assert(terminalRecord().window === window && terminalRecord().client.get_subprocess() === process,
             'Layout change restarted the terminal session');
     };
-    const checkPreview = () => {
+    const checkPreview = async () => {
         const card = cardRecord().widget;
         const preview = descendants(card).find(child => child.has_style_class_name?.('df-terminal-preview'));
         const clone = preview && descendants(preview).find(child => child instanceof Clutter.Clone);
-        assert(preview?.mapped && same(rect(preview), rect(card)) && clone?.mapped,
+        assert(await waitFor(() => preview?.mapped && same(rect(preview), rect(card)) && clone?.mapped),
             'Terminal preview did not follow the card in edit mode');
         assert(!preview.reactive && !clone.reactive && actor.opacity === 0,
             'Preview intercepted editing or left the original terminal visible');
@@ -61,7 +61,7 @@ export async function runTerminals({forge, screenshot}) {
     };
     await checkFrame();
     assert(forge._editMode, 'Startup fixture did not enter editing');
-    checkPreview();
+    await checkPreview();
     await screenshot('terminal-starting-in-edit');
     forge._editMode.close();
     await checkFrame();
@@ -73,7 +73,7 @@ export async function runTerminals({forge, screenshot}) {
     // The actual gesture callbacks must keep the window current BEFORE release.
     forge._enterEditMode();
     await sleep(150);
-    checkPreview();
+    await checkPreview();
     const {widget, entry} = cardRecord();
     const editing = forge._editMode;
     const pointer = global.stage.context.get_backend().get_default_seat()
@@ -90,20 +90,20 @@ export async function runTerminals({forge, screenshot}) {
     }
     assert(rect(widget).x > start.x && rect(widget).y > start.y, 'Pointer drag did not move the terminal card');
     await checkFrame();
-    checkPreview();
+    await checkPreview();
     pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
     await sleep(100);
     for (let step = 0; step < 3; step++) {
         editing._move(widget, entry, 48, 24);
         await checkFrame();
-        checkPreview();
+        await checkPreview();
     }
     await screenshot('terminal-moving');
     editing._settleMove(widget, entry);
     const direction = {horizontal: 1, vertical: 1};
     editing._resize(widget, entry, direction, 264, 120);
     await checkFrame();
-    checkPreview();
+    await checkPreview();
     assert(await waitFor(() => {
         const sized = grid(window);
         return sized.columns > compactGrid.columns && sized.rows > compactGrid.rows;
@@ -124,7 +124,7 @@ export async function runTerminals({forge, screenshot}) {
     await sleep(100);
     forge._editMode._resize(widget, entry, {horizontal: -1, vertical: -1}, -24, -16);
     await checkFrame();
-    checkPreview();
+    await checkPreview();
     forge._editMode._settleResize(widget, entry, {horizontal: -1, vertical: -1});
     const keyboard = global.stage.context.get_backend().get_default_seat()
         .create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
@@ -239,7 +239,7 @@ export async function runTerminals({forge, screenshot}) {
     // A crashed client must release its preview and rebind the new window.
     forge._enterEditMode();
     await sleep(100);
-    checkPreview();
+    await checkPreview();
     const oldWindow = window;
     const oldProcess = process;
     oldProcess.force_exit();
@@ -250,7 +250,7 @@ export async function runTerminals({forge, screenshot}) {
     actor = window.get_compositor_private();
     assert(process !== oldProcess && cardRecord().widget === rebuilt, 'Restart replaced the wrong component');
     await checkFrame();
-    checkPreview();
+    await checkPreview();
     forge._editMode.close();
     await checkFrame();
     assert(await waitFor(() => actor.opacity === 255), 'Restarted terminal stayed hidden after editing');

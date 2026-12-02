@@ -1,6 +1,5 @@
 """Adopt the pre-RPM installation once, in the user's own session."""
 import fcntl
-import os
 from pathlib import Path
 import shutil
 import subprocess

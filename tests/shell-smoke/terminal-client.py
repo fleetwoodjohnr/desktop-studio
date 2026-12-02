@@ -24,10 +24,11 @@ def report():
                 terminal.feed(stream.read())
             os.unlink(command)
         adjustment = terminal.get_vadjustment()
-        with open(path, "w") as stream:
+        with open(path + ".tmp", "w") as stream:
             json.dump({"columns": terminal.get_column_count(), "rows": terminal.get_row_count(),
                        "font_scale": terminal.get_font_scale(), "scroll": adjustment.get_value(),
                        "bottom": adjustment.get_upper() - adjustment.get_page_size()}, stream)
+        os.replace(path + ".tmp", path)
     return GLib.SOURCE_CONTINUE
 
 

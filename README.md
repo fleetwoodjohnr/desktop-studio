@@ -632,6 +632,8 @@ Cloud validation requires your own API key and is separate from these tests.
 
 ## Uninstall
 
+For the RPM, run `sudo dnf remove desktop-studio`. Your profiles and widget layouts stay in your home directory. The commands below apply to per-user source installations.
+
 Reset any folder colors in **Customize** first to restore their previous icons,
 and set **Customize → Windows → Window shadows** back to **App default** to
 remove Desktop Studio's block from the GTK user stylesheets. GNOME and Dash to
